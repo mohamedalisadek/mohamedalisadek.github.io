@@ -305,7 +305,7 @@ export default function ManarWifiVisualizer() {
   const [band, setBand] = useState<BandKey>('5');
   const [apCount, setApCount] = useState<1 | 2>(2);
   const [renderMode, setRenderMode] = useState<RenderMode>('smooth');
-  const [showRays, setShowRays] = useState(true);
+  const [showRays, setShowRays] = useState(false);
   const [showUncertainty, setShowUncertainty] = useState(false);
   const [aps, setAps] = useState<ApNode[]>([
     { id: 1, label: 'AP-1', x: 4.6, y: 6.0 },

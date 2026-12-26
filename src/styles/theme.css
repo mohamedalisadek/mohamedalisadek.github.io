@@ -26,10 +26,10 @@
   --palette-accent-soft-light: rgba(20, 22, 32, 0.075);
   --palette-secondary-light: #3b47cc;
   --palette-secondary-soft-light: rgba(79, 86, 229, 0.11);
-  --palette-prism-violet-light: rgba(102, 92, 248, 0.45);
-  --palette-prism-cyan-light: rgba(34, 218, 242, 0.40);
-  --palette-sun-warm-light: rgba(255, 236, 210, 0.90);
-  --palette-sun-shadow-light: rgba(38, 34, 30, 0.22);
+  --palette-prism-violet-light: rgba(102, 92, 248, 0.24);
+  --palette-prism-cyan-light: rgba(34, 218, 242, 0.21);
+  --palette-sun-warm-light: rgba(255, 236, 210, 0.78);
+  --palette-sun-shadow-light: rgba(38, 34, 30, 0.16);
   --palette-private-bg-light: rgba(245, 235, 218, 0.9);
   --palette-private-ink-light: #7c4a10;
   --palette-private-border-light: rgba(188, 138, 72, 0.42);
@@ -63,8 +63,8 @@
   --palette-accent-soft-dark: rgba(232, 236, 250, 0.10);
   --palette-secondary-dark: #80caff;
   --palette-secondary-soft-dark: rgba(128, 202, 255, 0.15);
-  --palette-prism-violet-dark: rgba(124, 108, 255, 0.34);
-  --palette-prism-cyan-dark: rgba(45, 212, 240, 0.28);
+  --palette-prism-violet-dark: rgba(124, 108, 255, 0.20);
+  --palette-prism-cyan-dark: rgba(45, 212, 240, 0.17);
   --palette-sun-warm-dark: rgba(255, 206, 158, 0.08);
   --palette-sun-shadow-dark: rgba(0, 0, 0, 0.42);
   --palette-private-bg-dark: rgba(124, 74, 16, 0.26);

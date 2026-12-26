@@ -83,7 +83,7 @@
       var(--sun-warm) 35%,
       transparent 52%
     );
-  opacity: 0.38;
+  opacity: 0.26;
 }
 
 /* Fluid editorial scale (WCAG 1.4.4 max <= 2.5x min) */
@@ -155,7 +155,7 @@
     radial-gradient(24rem 18rem at 96% 16%, var(--prism-violet) 0%, transparent 60%),
     radial-gradient(20rem 16rem at 100% 42%, var(--prism-cyan) 0%, transparent 62%),
     linear-gradient(128deg, var(--sun-warm) 0%, transparent 32%);
-  opacity: 0.84;
+  opacity: 0.56;
   transition: opacity 260ms ease;
 }
 
@@ -176,7 +176,7 @@
 }
 
 .prism-card:hover::after {
-  opacity: 0.45;
+  opacity: 0.22;
 }
 
 .prism-card > * {
@@ -226,7 +226,7 @@
 }
 
 .card-interactive:hover::after {
-  opacity: 0.32;
+  opacity: 0.16;
 }
 
 .card-interactive > * {
