@@ -29,7 +29,7 @@ metrics:
     value: "0.000 (720 runs)"
   - label: "Verified Runs"
     value: "9,540 (0 Failures)"
-coverImage: "/images/snapshots/oran-fault-sweep.png"
+coverImage: "/images/snapshots/oran-fault-sweep.webp"
 coverAlt: "Fault-weight sweep comparing LP, QP, Priority, and Average conflict arbiters under congestion and light traffic."
 coverCaption: "Closed-loop peak deviation vs. faulty xApp weight: LP guarantees zero healthy-range excursion below α = 0.5 with a breakdown cliff above 0.5, whereas QP responds smoothly across all weights."
 role: "Optimization & Verification Team"
@@ -54,7 +54,7 @@ By exploiting disjoint per-cell power and bandwidth budget separability, we repl
 | **QP ($\ell_2^2$)** | `solve_kkt` *(clipping + bisection)* | **0.17 – 0.21 ms** | up to 0.058 / 0.151 | **1.767 Mbit/s** *(100% band)* |
 
 <figure>
-  <img src="/images/snapshots/oran-fault-sweep.png" alt="Peak deviation against faulty xApp weight under congestion and light traffic comparing Priority, Average, LP, and QP arbiters" />
+  <img src="/images/snapshots/oran-fault-sweep.webp" alt="Peak deviation against faulty xApp weight under congestion and light traffic comparing Priority, Average, LP, and QP arbiters" />
   <figcaption>Fault-weight sweep from the 39-page technical report: LP maintains flat fault immunity for $\alpha < 0.5$ and exhibits a breakdown cliff above $0.5$, whereas QP degrades smoothly and monotonically.</figcaption>
 </figure>
 

@@ -20,7 +20,7 @@ metrics:
     value: "0.0% No-Ray Area"
   - label: "CI & Fuzz Tests"
     value: "336 Tests · 308 IFCs"
-coverImage: "/images/snapshots/manar-raytraced-ui-light.jpg"
+coverImage: "/images/snapshots/manar-raytraced-ui-light.webp"
 coverAlt: "MANAR Windows desktop application displaying an interactive NVIDIA Sionna RT 2.2.0 indoor Wi-Fi coverage heatmap over Building B with live AP inspector controls."
 coverCaption: "Live MANAR Windows desktop interface (PyWebView + React + FastAPI) visualizing an NVIDIA Sionna RT 2.2.0 ray-traced coverage map."
 role: "Team Leader · Signal Coverage Model & BIM/Data Pipeline Co-Owner"
@@ -51,29 +51,29 @@ As **Team Leader** and co-owner of both the **Signal Coverage Model** and the **
 ## Live Desktop Application & 3D BIM Pipeline
 
 <figure>
-  <img src="/images/snapshots/manar-raytraced-ui-light.jpg" alt="MANAR desktop application showing live Sionna RT 2.2.0 ray-traced indoor Wi-Fi coverage map over Building B" />
+  <img src="/images/snapshots/manar-raytraced-ui-light.webp" alt="MANAR desktop application showing live Sionna RT 2.2.0 ray-traced indoor Wi-Fi coverage map over Building B" />
   <figcaption>Live MANAR Windows desktop application displaying a Sionna RT 2.2.0 ray-traced RSSI coverage heatmap with room labels, candidate AP controls, and Egypt NTRA band/power guardrails (supports both Light and Dark desktop themes).</figcaption>
 </figure>
 
 <figure>
-  <img src="/images/snapshots/manar-duplex-3d.jpg" alt="MANAR 3D BIM wall-check view for an imported IFC Duplex apartment model showing wall geometry and dielectric material tags" />
+  <img src="/images/snapshots/manar-duplex-3d.webp" alt="MANAR 3D BIM wall-check view for an imported IFC Duplex apartment model showing wall geometry and dielectric material tags" />
   <figcaption>Interactive 3D OpenBIM geometry check for an imported IFC Duplex floor model, verifying wall segments, openings, and ITU-R P.2040-4 dielectric assignments before ray tracing.</figcaption>
 </figure>
 
 <figure>
-  <img src="/images/snapshots/manar-clinic-3d.jpg" alt="MANAR wall materials verification view for the 3,497 m² 154-room Medical-Dental Clinic IFC floorplan" />
+  <img src="/images/snapshots/manar-clinic-3d.webp" alt="MANAR wall materials verification view for the 3,497 m² 154-room Medical-Dental Clinic IFC floorplan" />
   <figcaption>Wall material verification view on the 3,497 m² buildingSMART Medical-Dental Clinic (602 walls, 154 rooms) imported from IFC2x3 in 13 seconds with 0.05% missed wall area.</figcaption>
 </figure>
 
 <figure>
-  <img src="/images/snapshots/manar-clinic-raytracing.png" alt="Clinic floor coverage maps comparing COST 231 live formula engine against Sionna RT depth 5 and depth 15" />
+  <img src="/images/snapshots/manar-clinic-raytracing.webp" alt="Clinic floor coverage maps comparing COST 231 live formula engine against Sionna RT depth 5 and depth 15" />
   <figcaption>154-room Medical-Dental Clinic (3,497 m²) ray-depth sweep on an RTX 3050 Ti (4 GB): live COST 231 formula preview vs. Sionna RT depth 5 (30.6% unreached room area) vs. selected depth 15 (0.0% unreached, 83.6% area &gt; −67 dBm).</figcaption>
 </figure>
 
 ## Local Software & Worker Architecture
 
 <figure>
-  <img src="/images/snapshots/wifi-planner-architecture.png" alt="MANAR local Windows desktop architecture showing PyWebView React UI, FastAPI loopback API, SQLite queue, and isolated RT/eval/opt/train workers" />
+  <img src="/images/snapshots/wifi-planner-architecture.webp" alt="MANAR local Windows desktop architecture showing PyWebView React UI, FastAPI loopback API, SQLite queue, and isolated RT/eval/opt/train workers" />
   <figcaption><code>Architecture_PyWebView.png</code>: local-only <code>127.0.0.1</code> loopback FastAPI backend with lease-recovered SQLite workers and a unified <code>path_gain(floor, APs)</code> engine contract shared across Formula, Sionna RT, and the Phase 2 neural surrogate.</figcaption>
 </figure>
 

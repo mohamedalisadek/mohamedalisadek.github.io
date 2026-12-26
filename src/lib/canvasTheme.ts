@@ -21,12 +21,12 @@ export function getCanvasPalette(): CanvasPalette {
 
   return {
     isDark,
-    bgSubtle: read('bg-subtle', isDark ? '#121622' : '#f1ede7'),
-    surfaceSolid: read('surface-solid', isDark ? '#151926' : '#fbf9f6'),
-    border: read('border', isDark ? 'rgba(226, 232, 248, 0.11)' : 'rgba(20, 22, 32, 0.09)'),
-    ink: read('ink', isDark ? '#f2f4fa' : '#12141c'),
-    inkMuted: read('ink-muted', isDark ? '#b0b8cc' : '#474d5c'),
-    secondary: read('secondary', isDark ? '#80caff' : '#3b47cc'),
+    bgSubtle: read('bg-subtle', isDark ? '#15141a' : '#f2ede5'),
+    surfaceSolid: read('surface-solid', isDark ? '#17161d' : '#fbf8f4'),
+    border: read('border', isDark ? 'rgba(236, 228, 230, 0.11)' : 'rgba(24, 20, 22, 0.09)'),
+    ink: read('ink', isDark ? '#f4f1ee' : '#141316'),
+    inkMuted: read('ink-muted', isDark ? '#b6b1b4' : '#484448'),
+    secondary: read('secondary', isDark ? '#f0957c' : '#a83828'),
     warn: read('private-ink', isDark ? '#f3c682' : '#7c4a10'),
   };
 }

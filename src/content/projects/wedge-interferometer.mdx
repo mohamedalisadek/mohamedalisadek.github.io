@@ -22,7 +22,7 @@ metrics:
     value: "10,000 (D1–D3)"
   - label: "Detection Limit"
     value: "8.7×10⁻⁵ RIU"
-coverImage: "/images/snapshots/wedge-parasitic-stages.png"
+coverImage: "/images/snapshots/wedge-parasitic-stages.webp"
 coverAlt: "Progressive v3 optical simulator stages (pure baseline, aperture rings, particles, scratches, severe) compared directly against a real Zeiss CCD glucose interferogram."
 coverCaption: "Snapshot from the private wedge-interferometer-sim repository comparing progressive Fraunhofer parasitic diffraction stages against a real experimental glucose CCD capture."
 role: "Research Intern · Optical Modeling, Synthetic Dataset Pipeline & Vision Estimator"
@@ -54,7 +54,7 @@ For the calibrated active cavity ($d = 4220\ \mu\text{m}$, $S = 0.003547$, $\alp
 3. **`v3` — Fraunhofer Parasitic Diffraction & Supervision Masks:** Injects physically realistic optical artifacts inside the Gaussian spot — off-axis aperture Airy (`jinc`) rings, Babinet circular dust/bubble particles (including dynamic particles moving `25–90 px` between Reference and Sample frames), and rectangular `sinc` scratches — while outputting pixel-wise parasitic severity masks $M(x, y) \in [0, 1]$ and 2D Fourier quality metrics (`PCR`, `maxP`).
 
 <figure>
-  <img src="/images/snapshots/wedge-parasitic-stages.png" alt="Stage 0 through Stage 4 optical diffraction progression compared with real CCD glucose frame in both raw RGB and flattened views" />
+  <img src="/images/snapshots/wedge-parasitic-stages.webp" alt="Stage 0 through Stage 4 optical diffraction progression compared with real CCD glucose frame in both raw RGB and flattened views" />
   <figcaption><code>fig5_3_v3_progression_stages.png</code>: Stage 0 (clean calibrated v2) through Stage 4 (severe parasites) compared directly against a real experimental 0.15% glucose CCD capture in both raw RGB and Gaussian-flattened views.</figcaption>
 </figure>
 
@@ -69,7 +69,7 @@ To train deep computer-vision estimators resilient to optical contamination, the
 | **`D3_Parasites_WithMask`** | 5,000 (4,000 / 1,000) | Per-frame 8-bit lossless supervision masks `M_ref`, `M_sam` linked to `D2` | Matches `D2` |
 
 <figure>
-  <img src="/images/snapshots/wedge-supervision-masks.png" alt="Reference and sample interferograms alongside exponential trust weight curve and per-frame parasitic supervision masks" />
+  <img src="/images/snapshots/wedge-supervision-masks.webp" alt="Reference and sample interferograms alongside exponential trust weight curve and per-frame parasitic supervision masks" />
   <figcaption><code>fig7_1_masks_and_weighting.png</code>: Reference vs. 0.15% glucose sample frames, exponential reliability weight $w = e^{-5M}$, per-frame parasitic masks $M_{\text{ref}}$ and $M_{\text{sam}}$, and dynamic particle displacement $|M_{\text{sam}} - M_{\text{ref}}|$.</figcaption>
 </figure>
 

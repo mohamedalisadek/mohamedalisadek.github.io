@@ -21,7 +21,11 @@ const wordCount = (project.body ?? '').split(/\s+/).filter(Boolean).length;
 const readMinutes = Math.max(1, Math.round(wordCount / 210));
 ---
 
-<BaseLayout title={data.shortTitle ?? data.title} description={data.summary} ogImage={data.coverImage}>
+<BaseLayout
+  title={data.shortTitle ?? data.title}
+  description={data.summary}
+  ogImage={data.coverImage && /\.(png|jpe?g)$/i.test(data.coverImage) ? data.coverImage : '/og-card.png'}
+>
   <article>
     <header class="site-container pt-6 sm:pt-10">
       <div class="prism-card p-6 sm:p-9 space-y-6">

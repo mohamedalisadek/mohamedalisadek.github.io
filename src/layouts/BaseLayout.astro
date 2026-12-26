@@ -2,6 +2,7 @@
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { getCollection } from 'astro:content';
+import AsciiKoiCanvas from '../components/AsciiKoiCanvas';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette, { type SearchEntry } from '../components/CommandPalette';
@@ -179,6 +180,7 @@ const searchEntries: SearchEntry[] = [
   </head>
   <body>
     <div class="sunlight-overlay" aria-hidden="true"></div>
+    <AsciiKoiCanvas client:load />
     <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
     <Navbar />
     <main id="main-content" class="flex-1" tabindex="-1">

@@ -1,35 +1,35 @@
 /* ==========================================================================
-   Sunlit Architectural Glass & Prismatic Refraction Theme — Mohammed Ali Sadek
+   Warm Sunlit Linen, Vermilion & Sumi-Ink Glass Theme — Mohammed Ali Sadek
    --------------------------------------------------------------------------
-   Combines warm sunlit alabaster studio light, diagonal soft cast shadows,
-   floating frosted glass surfaces, obsidian pill controls, and a violet→cyan
-   spectral prism edge refraction inspired by physical optics & RF waves.
+   Pairs warm sunlit architectural stone & washi paper, floating translucent
+   glass surfaces, obsidian ink controls, and warm terracotta-vermilion accents
+   with the procedural 3D ASCII twin koi canvas.
    ========================================================================== */
 
 :root {
-  /* Sunlit Alabaster + Prism (Light) raw tokens */
-  --palette-bg-light: #e8e4de;
-  --palette-bg-accent-light: #dfd8cf;
-  --palette-bg-subtle-light: #f1ede7;
-  --palette-surface-light: rgba(255, 253, 250, 0.78);
-  --palette-surface-solid-light: #fbf9f6;
-  --palette-surface-hover-light: rgba(255, 254, 252, 0.94);
-  --palette-border-light: rgba(20, 22, 32, 0.09);
-  --palette-border-strong-light: rgba(20, 22, 32, 0.22);
+  /* Warm Sunlit Linen + Vermilion (Light) raw tokens */
+  --palette-bg-light: #eae4dc;
+  --palette-bg-accent-light: #dfd7cc;
+  --palette-bg-subtle-light: #f2ede5;
+  --palette-surface-light: rgba(255, 252, 248, 0.74);
+  --palette-surface-solid-light: #fbf8f4;
+  --palette-surface-hover-light: rgba(255, 253, 250, 0.90);
+  --palette-border-light: rgba(24, 20, 22, 0.09);
+  --palette-border-strong-light: rgba(24, 20, 22, 0.22);
   --palette-bevel-light: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
-  --palette-ink-light: #12141c;
-  --palette-ink-muted-light: #474d5c;
-  --palette-ink-subtle-light: #646b7c;
-  --palette-accent-light: #121318;
-  --palette-accent-hover-light: #242733;
+  --palette-ink-light: #141316;
+  --palette-ink-muted-light: #484448;
+  --palette-ink-subtle-light: #635c5c;
+  --palette-accent-light: #141316;
+  --palette-accent-hover-light: #2a272c;
   --palette-accent-contrast-light: #ffffff;
-  --palette-accent-soft-light: rgba(20, 22, 32, 0.075);
-  --palette-secondary-light: #3b47cc;
-  --palette-secondary-soft-light: rgba(79, 86, 229, 0.11);
-  --palette-prism-violet-light: rgba(102, 92, 248, 0.24);
-  --palette-prism-cyan-light: rgba(34, 218, 242, 0.21);
+  --palette-accent-soft-light: rgba(24, 20, 22, 0.075);
+  --palette-secondary-light: #a83828;
+  --palette-secondary-soft-light: rgba(184, 59, 40, 0.105);
+  --palette-prism-violet-light: rgba(208, 86, 66, 0.16);
+  --palette-prism-cyan-light: rgba(232, 166, 104, 0.15);
   --palette-sun-warm-light: rgba(255, 236, 210, 0.78);
-  --palette-sun-shadow-light: rgba(38, 34, 30, 0.16);
+  --palette-sun-shadow-light: rgba(38, 34, 30, 0.15);
   --palette-private-bg-light: rgba(245, 235, 218, 0.9);
   --palette-private-ink-light: #7c4a10;
   --palette-private-border-light: rgba(188, 138, 72, 0.42);
@@ -44,29 +44,29 @@
     0 4px 10px rgba(18, 20, 28, 0.07),
     0 28px 58px -18px rgba(24, 26, 38, 0.24);
 
-  /* Midnight Obsidian + Prism (Dark) raw tokens */
-  --palette-bg-dark: #0a0c12;
-  --palette-bg-accent-dark: #111522;
-  --palette-bg-subtle-dark: #121622;
-  --palette-surface-dark: rgba(20, 24, 36, 0.76);
-  --palette-surface-solid-dark: #151926;
-  --palette-surface-hover-dark: rgba(28, 34, 50, 0.92);
-  --palette-border-dark: rgba(226, 232, 248, 0.11);
-  --palette-border-strong-dark: rgba(226, 232, 248, 0.28);
+  /* Midnight Sumi-Ink + Rose-Glass (Dark) raw tokens */
+  --palette-bg-dark: #0b0c10;
+  --palette-bg-accent-dark: #141218;
+  --palette-bg-subtle-dark: #15141a;
+  --palette-surface-dark: rgba(20, 20, 26, 0.74);
+  --palette-surface-solid-dark: #17161d;
+  --palette-surface-hover-dark: rgba(32, 30, 40, 0.90);
+  --palette-border-dark: rgba(236, 228, 230, 0.11);
+  --palette-border-strong-dark: rgba(236, 228, 230, 0.26);
   --palette-bevel-dark: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --palette-ink-dark: #f2f4fa;
-  --palette-ink-muted-dark: #b0b8cc;
-  --palette-ink-subtle-dark: #8892aa;
-  --palette-accent-dark: #f5f3ef;
+  --palette-ink-dark: #f4f1ee;
+  --palette-ink-muted-dark: #b6b1b4;
+  --palette-ink-subtle-dark: #908a90;
+  --palette-accent-dark: #f5f2ed;
   --palette-accent-hover-dark: #ffffff;
-  --palette-accent-contrast-dark: #11131a;
-  --palette-accent-soft-dark: rgba(232, 236, 250, 0.10);
-  --palette-secondary-dark: #80caff;
-  --palette-secondary-soft-dark: rgba(128, 202, 255, 0.15);
-  --palette-prism-violet-dark: rgba(124, 108, 255, 0.20);
-  --palette-prism-cyan-dark: rgba(45, 212, 240, 0.17);
-  --palette-sun-warm-dark: rgba(255, 206, 158, 0.08);
-  --palette-sun-shadow-dark: rgba(0, 0, 0, 0.42);
+  --palette-accent-contrast-dark: #121116;
+  --palette-accent-soft-dark: rgba(244, 238, 234, 0.10);
+  --palette-secondary-dark: #f0957c;
+  --palette-secondary-soft-dark: rgba(240, 149, 124, 0.15);
+  --palette-prism-violet-dark: rgba(226, 102, 84, 0.18);
+  --palette-prism-cyan-dark: rgba(154, 174, 206, 0.12);
+  --palette-sun-warm-dark: rgba(240, 176, 148, 0.075);
+  --palette-sun-shadow-dark: rgba(0, 0, 0, 0.44);
   --palette-private-bg-dark: rgba(124, 74, 16, 0.26);
   --palette-private-ink-dark: #f3c682;
   --palette-private-border-dark: rgba(243, 198, 130, 0.34);
