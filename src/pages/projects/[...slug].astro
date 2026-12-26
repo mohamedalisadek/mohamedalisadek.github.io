@@ -60,7 +60,7 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
             )}
           </div>
 
-          <h1 class="text-hero">{data.shortTitle ?? data.title}</h1>
+          <h1 class="text-hero">{data.title}</h1>
           <p class="text-lead" style="color: var(--ink-muted);">{data.summary}</p>
 
           {(data.role || data.advisor) && (

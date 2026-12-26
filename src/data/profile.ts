@@ -1,10 +1,10 @@
 export const profile = {
   name: 'Mohammed Ali Sadek',
   shortName: 'M. Ali Sadek',
-  role: 'Wireless communications, machine learning and computational optics',
-  intro: 'I study communication engineering at Zewail City. I use physics and machine learning to model how radio waves travel through buildings and how light moves through silicon.',
+  role: 'AI and wireless communications · Radio propagation · Neural surrogates · Reverse engineering · Optics',
+  intro: 'I study Communication and Information Engineering at Zewail City of Science and Technology. I build wireless systems and train neural networks to model how radio waves travel through buildings and how light moves through silicon.',
   subheadline:
-    'Mohammed Ali Sadek studies Communication and Information Engineering at Zewail City in Egypt. Explore his work in wireless communications, machine learning and optics.',
+    'Mohammed Ali Sadek studies Communication and Information Engineering at Zewail City in Egypt. His work spans wireless communications, radio propagation, neural surrogates, reverse engineering and optics.',
   location: 'Cairo, Egypt',
   email: 'e.mohamedalisadek@gmail.com',
   github: 'https://github.com/mohamedalisadek',

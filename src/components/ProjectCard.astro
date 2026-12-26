@@ -1,8 +1,10 @@
 ---
+import ProjectPreview from './ProjectPreview.astro';
 import type { CollectionEntry } from 'astro:content';
 import { ArrowUpRight } from 'lucide-react';
 
 interface Props {
+  eager: boolean;
   project: CollectionEntry<'projects'>;
 }
 
@@ -10,12 +12,22 @@ const { data, id } = Astro.props.project;
 const href = `/projects/${id}`;
 ---
 <article data-category={data.category} data-visibility={data.visibility} data-demo={String(!!data.liveVisualizerSlug)}>
-  {data.coverImage && <img src={data.coverImage} alt={data.coverAlt ?? ''} loading="lazy" decoding="async" />}
-  <div>
+  <a class="cover" href={href} tabindex="-1"><ProjectPreview project={Astro.props.project} eager={Astro.props.eager} /></a>
+  <div class="details">
     <p class="meta">{data.category} · {data.date}{data.visibility === 'private' && ' · Private repository'}</p>
     <h2><a href={href}>{data.shortTitle ?? data.title} <ArrowUpRight size={18} strokeWidth={1.6} className="inline" aria-hidden="true" /></a></h2>
     <p>{data.preview ?? data.summary}</p>
+    {data.metrics.length > 0 && (
+      <dl>
+        {data.metrics.slice(-2).map(({ label, value }) => (
+          <div><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+    )}
+    <p class="methods">{data.tags.slice(0, 4).join(' · ')}</p>
     <div class="links">
+      <a href={href}>Case study →</a>
+      {data.reportUrl && <a href={data.reportUrl} target="_blank" rel="noopener noreferrer">Report ↗</a>}
       {data.liveVisualizerSlug && <a href={`/visualizers#${data.liveVisualizerSlug}`}>Try demo</a>}
       {data.repoUrl && data.visibility !== 'private' && (
         <a href={data.repoUrl} target="_blank" rel="noopener noreferrer">
@@ -36,17 +48,32 @@ const href = `/projects/${id}`;
     position: relative;
     color: var(--ink-muted);
   }
-  img { width: 23%; aspect-ratio: 16/10; object-fit: contain; background: white; border: 1px solid var(--border); border-radius: .35rem; }
+  .cover { flex: 0 0 23%; }
+  dl { display: flex; gap: .25rem 2rem; flex-wrap: wrap; margin-top: .65rem; }
+  dl div { display: flex; flex-wrap: wrap; gap: .45rem; align-items: baseline; font-size: .88rem; }
+  dd { font-weight: 600; color: var(--ink); }
+  .methods { font: .8rem/1.65 var(--font-mono); margin-top: .5rem; color: var(--ink-subtle); }
   .meta { font: .8rem/1.5 var(--font-mono); color: var(--ink-subtle); }
   h2 { font-size: 1.35rem; font-weight: 570; line-height: 1.25; margin-block: .4rem; }
-  h2 a::after { content: ''; position: absolute; inset: 0; }
   h2 a:hover, .links a { color: var(--secondary); }
-  .links { display: flex; gap: 1.5rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
   .links a { font-size: .89rem; font-weight: 520; padding-top: .5rem; position: relative; }
   .links a:hover { text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width: 42rem) {
-    article:not([hidden]) { align-items: start; font-size: .93rem; }
-    img { display: none; }
-    h2 { font-size: 1.2rem; }
+    article:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr 27%;
+      align-items: center;
+      gap: .5rem .8rem;
+      font-size: .93rem;
+      padding-block: 1.5rem;
+    }
+    .details { display: contents; }
+    .details > * { grid-column: 1/-1; }
+    .details h2 { grid-column: 1; font-size: 1.2rem; margin: 0; }
+    .cover { grid-area: 2/2; }
+    .meta { font-size: .76rem; }
+    dl, .methods { margin-top: .1rem; }
+    .links a { padding-block: .35rem; }
   }
 </style>

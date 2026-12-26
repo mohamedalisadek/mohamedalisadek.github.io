@@ -1,0 +1,144 @@
+---
+export interface SearchEntry {
+  id: string;
+  title: string;
+  subtitle: string;
+  group: 'Projects' | 'Visualizers' | 'Navigation' | 'Actions';
+  href?: string;
+  external?: boolean;
+  action?: 'copy-email' | 'toggle-theme';
+  keywords: string;
+}
+interface Props {
+  items: SearchEntry[];
+  email: string;
+}
+const { items, email } = Astro.props;
+---
+<dialog id="command-palette" class="command-dialog" aria-labelledby="palette-heading" closedby="any" data-email={email}>
+  <form method="dialog">
+    <label id="palette-heading" for="palette-search">Search projects, labs and actions</label>
+    <button class="tap-target">Esc</button>
+  </form>
+  <input id="palette-search" type="search" placeholder="Try Sionna, OFDM or optics" autocomplete="off"
+    role="combobox" aria-controls="matches" aria-autocomplete="list" aria-expanded="true" autofocus />
+  <p role="status"></p>
+  <ul id="matches" role="listbox" aria-label="Matches">
+    {items.map(entry => (
+      <li id={entry.id} role="option" aria-selected="false" data-keywords={entry.keywords}
+          data-action={entry.action} data-url={entry.href} data-external={entry.external || undefined}>
+        <div><strong>{entry.title}</strong><small>{entry.subtitle}</small></div>
+        <small>{entry.group}</small>
+      </li>
+    ))}
+  </ul>
+</dialog>
+<style>
+  dialog.command-dialog { padding: 1.15rem; font-size: .92rem; }
+  form, li:not([hidden]) { display: flex; gap: .8rem; align-items: center; justify-content: space-between; }
+  form { margin-bottom: .5rem; }
+  label, strong { font-weight: 570; }
+  form button, input { border: 1px solid var(--border); border-radius: .35rem; }
+  form button { font: .8rem var(--font-mono); }
+  input { width: 100%; padding: .65rem; font-size: 1rem; }
+  p:not(:empty) { margin-top: .8rem; color: var(--secondary); }
+  ul { margin-top: .9rem; overflow-y: auto; max-height: min(19rem, 45dvh); overscroll-behavior: contain; }
+  li { padding: .6rem .75rem; border-radius: .3rem; cursor: pointer; }
+  li[aria-selected="true"] { background: var(--accent); color: var(--accent-contrast); }
+  li div { min-width: 0; }
+  strong, small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  small { opacity: .82; }
+  li > small { flex-shrink: 0; }
+</style>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#command-palette')!;
+  const input = dialog.querySelector('input')!;
+  const status = dialog.querySelector('p')!;
+  const options = Array.from(dialog.querySelectorAll('li'));
+  let matches = options;
+  let current: HTMLLIElement | undefined;
+
+  function select(item?: HTMLLIElement) {
+    current?.setAttribute('aria-selected', 'false');
+    current = item;
+    if (item) {
+      item.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', item.id);
+      item.scrollIntoView({block:'nearest', behavior:'instant'});
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function filter() {
+    const query = input.value.trim().toLowerCase();
+    matches = options.filter(item => {
+      item.hidden = !(item.textContent + ' ' + item.dataset.keywords).toLowerCase().includes(query);
+      return !item.hidden;
+    });
+    status.textContent = matches.length ? '' : 'No matches found.';
+    select(matches[0]);
+  }
+
+  function toggle() {
+    if (dialog.open) return dialog.close();
+    input.value = '';
+    dialog.showModal();
+    input.focus();
+    filter();
+  }
+
+  let closeTimer = 0;
+  async function execute(item: HTMLLIElement) {
+    const { url, external, action } = item.dataset;
+    if (action === 'copy-email') {
+      const email = dialog.dataset.email!;
+      try {
+        await navigator.clipboard.writeText(email);
+        status.textContent = 'Copied ' + email;
+        closeTimer = window.setTimeout(() => dialog.close(), 800);
+        return;
+      } catch {
+        location.href = 'mailto:' + email;
+      }
+    }
+    dialog.close();
+    if (action === 'toggle-theme') document.getElementById('theme-toggle')?.click();
+    if (url && external) window.open(url, '_blank', 'noopener,noreferrer');
+    else if (url) location.href = url;
+  }
+
+  options.forEach(item => {
+    item.addEventListener('click', () => execute(item));
+    item.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse' && current !== item) select(item);
+    });
+  });
+  dialog.addEventListener('close', () => clearTimeout(closeTimer));
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close();
+  });
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dialog.close();
+    } else if (current && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const offset = e.key === 'ArrowDown' ? 1 : -1;
+      select(matches[(matches.indexOf(current) + offset + matches.length) % matches.length]);
+    } else if (current && e.key === 'Enter') {
+      e.preventDefault();
+      execute(current);
+    }
+  });
+  document.querySelector('[data-open-palette]')?.addEventListener('click', toggle);
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      toggle();
+    }
+  });
+</script>

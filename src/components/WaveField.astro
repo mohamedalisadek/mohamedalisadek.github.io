@@ -1,0 +1,693 @@
+---
+import { Play, Pause } from 'lucide-react';
+---
+<figure aria-label="Interactive ASCII koi and wave illustration" id="wave-field">
+  <canvas width="920" height="600" tabindex="0" aria-describedby="wave-help" aria-label="Twin 3D ASCII koi swimming in harmony">
+    Two 3D ASCII koi fish swimming together inside an editorial frame, alongside interactive 5 GHz RF and 532 nm optical wave fields.
+  </canvas>
+  <figcaption>
+    <button type="button" data-mode="koi" aria-pressed="true">Koi · ASCII</button>
+    <button type="button" data-mode="radio" aria-pressed="false">RF · 5 GHz</button>
+    <button type="button" data-mode="optics" aria-pressed="false">Optics · 532 nm</button>
+    <button type="button" id="motion" aria-label="Pause animation">
+      <Pause size={15} fill="currentColor" aria-hidden="true" />
+      <Play size={15} fill="currentColor" aria-hidden="true" />
+    </button>
+  </figcaption>
+  <p id="wave-help">Move cursor or arrow keys to guide the koi.</p>
+</figure>
+<style>
+  figure { width: 100%; max-width: 29rem; margin-inline: auto; color: var(--ink); }
+  canvas {
+    width: 100%;
+    aspect-ratio: 460/300;
+    touch-action: none;
+    cursor: grab;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-solid);
+  }
+  canvas:active { cursor: grabbing; }
+  figcaption {
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(.65rem, 1.5vw, 1.3rem);
+    color: var(--ink-muted); font: .8rem var(--font-mono);
+    margin-top: .2rem;
+  }
+  button { min-height: 42px; white-space: nowrap; }
+  button:hover, button[aria-pressed="true"] { color: var(--secondary); }
+  button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .45rem; }
+  #motion { width: 2.3rem; display: grid; place-items: center; }
+  #motion:not(.paused) :global(svg:last-child), #motion.paused :global(svg:first-child) { display: none; }
+  p { text-align: center; font-size: .8rem; color: var(--ink-subtle); }
+</style>
+<script>
+  type FieldMode = 'koi' | 'radio' | 'optics';
+
+  const field = document.getElementById('wave-field')!;
+  const canvas = field.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  const motion = field.querySelector<HTMLButtonElement>('#motion')!;
+  const help = field.querySelector('#wave-help')!;
+  const metaScheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+
+  const LOGICAL_W = 460;
+  const LOGICAL_H = 300;
+
+  let mode: FieldMode = 'koi';
+  let paused = reduced.matches;
+  let visible = true;
+  let phase = 0;
+  let koiTime = 1.35;
+  let sourceX = 0;
+  let sourceY = 0;
+  let last = 0;
+  let frame = 0;
+
+  // Wireframe field grid (RF & Optics modes)
+  const steps = 64;
+  const heights = new Float32Array((steps + 1) ** 2);
+  let ink: CanvasGradient;
+
+  // Framed 3D ASCII twin-koi Z-buffered grid (66 x 34 cells inside 460 x 300)
+  const RAMP = ' .,:;+*=#%@';
+  const CELL_W = 7;
+  const CELL_H = 9;
+  const COLS = Math.ceil(LOGICAL_W / CELL_W);
+  const ROWS = Math.ceil(LOGICAL_H / CELL_H);
+  const TOTAL_CELLS = COLS * ROWS;
+  const zBuf = new Float32Array(TOTAL_CELLS);
+  const charBuf = new Int16Array(TOTAL_CELLS);
+  const fishBuf = new Uint8Array(TOTAL_CELLS); // 0=empty, 1=vermilion, 2=sumi, 3=ripple
+  const shadeBuf = new Uint8Array(TOTAL_CELLS);
+
+  const PALETTE_LIGHT = {
+    vermilion: [
+      'rgba(224, 140, 62, 0.56)',  // warm amber fin edge
+      'rgba(216, 102, 42, 0.72)',  // vivid tangerine scale
+      'rgba(202, 74, 34, 0.80)',   // koi vermilion
+      'rgba(186, 54, 28, 0.88)',   // deep vermilion midtone
+      'rgba(162, 36, 24, 0.94)',   // rich carmine spine
+      'rgba(132, 24, 18, 0.98)',   // lacquer red head
+      'rgba(232, 168, 96, 0.82)',  // sunlit crest highlight
+      'rgba(240, 198, 140, 0.76)', // specular glint
+    ],
+    sumi: [
+      'rgba(134, 128, 120, 0.46)', // translucent ash fin edge
+      'rgba(104, 100, 94, 0.62)',  // warm stone scale
+      'rgba(78, 76, 72, 0.74)',    // slate charcoal
+      'rgba(54, 52, 50, 0.84)',    // graphite ink
+      'rgba(36, 35, 34, 0.92)',    // deep sumi ink
+      'rgba(22, 21, 20, 0.98)',    // obsidian head / eye
+      'rgba(146, 140, 132, 0.68)', // sunlit ash ridge
+      'rgba(176, 170, 160, 0.62)', // rim sheen
+    ],
+    ripple: [
+      'rgba(177, 54, 33, 0.42)',
+      'rgba(112, 108, 100, 0.34)',
+      'rgba(112, 108, 100, 0.18)',
+    ],
+  };
+
+  const PALETTE_DARK = {
+    vermilion: [
+      'rgba(255, 168, 96, 0.54)',
+      'rgba(250, 138, 78, 0.72)',
+      'rgba(245, 112, 68, 0.82)',
+      'rgba(234, 88, 56, 0.88)',
+      'rgba(214, 68, 48, 0.94)',
+      'rgba(182, 48, 38, 0.98)',
+      'rgba(255, 202, 144, 0.86)',
+      'rgba(255, 228, 196, 0.80)',
+    ],
+    sumi: [
+      'rgba(154, 152, 146, 0.44)', // silver-ash fin edge
+      'rgba(182, 180, 172, 0.62)', // warm pewter scale
+      'rgba(206, 203, 194, 0.76)', // parchment silver midtone
+      'rgba(128, 126, 122, 0.82)', // charcoal mottle
+      'rgba(228, 224, 216, 0.88)', // bright shiro crest
+      'rgba(92, 90, 88, 0.92)',    // deep sumi ink / eye
+      'rgba(242, 239, 230, 0.84)', // moonlit highlight
+      'rgba(250, 248, 242, 0.78)', // specular highlight
+    ],
+    ripple: [
+      'rgba(255, 145, 125, 0.36)',
+      'rgba(199, 196, 189, 0.28)',
+      'rgba(199, 196, 189, 0.14)',
+    ],
+  };
+
+  interface Vec3 { x: number; y: number; z: number; }
+  interface Ripple { x: number; y: number; born: number; life: number; phase: number; }
+
+  const koiFocus = { x: LOGICAL_W * 0.5, y: LOGICAL_H * 0.5 };
+  const koiPointer = { active: false, x: LOGICAL_W * 0.5, y: LOGICAL_H * 0.5, lastMove: 0 };
+  const ripples: Ripple[] = [];
+  let lastRippleSpawn = 0;
+
+  function isDarkScheme() {
+    const content = metaScheme?.content ?? 'light dark';
+    return content === 'dark' || (content !== 'light' && dark.matches);
+  }
+
+  function evalOrbitPoint(
+    theta: number,
+    which: 0 | 1,
+    fx: number,
+    fy: number,
+    rx: number,
+    ry: number,
+    zAmp: number
+  ): Vec3 {
+    const sign = which === 0 ? 1 : -1;
+    const a = which === 0 ? theta : theta + Math.PI;
+    return {
+      x: fx + rx * Math.cos(a) + sign * 0.24 * rx * Math.sin(2 * theta),
+      y: fy + ry * Math.sin(a) + sign * 0.14 * ry * Math.cos(2 * theta),
+      z: sign * zAmp * Math.sin(theta + 0.45),
+    };
+  }
+
+  function koiHalfWidth(s: number, maxW: number): number {
+    if (s <= 0) return maxW * 0.14;
+    if (s >= 0.79) return maxW * 0.15;
+    const u = s / 0.80;
+    const profile = Math.pow(Math.sin(Math.pow(u, 0.62) * Math.PI), 0.92);
+    return maxW * (0.14 + 0.86 * profile * (1 - 0.14 * s));
+  }
+
+  function plotSample(
+    wx: number,
+    wy: number,
+    wz: number,
+    nx: number,
+    ny: number,
+    nz: number,
+    fishKind: 1 | 2,
+    s: number,
+    alphaNorm: number,
+    isFin: boolean,
+    isCrest: boolean
+  ) {
+    const scale = 440 / Math.max(140, 440 - wz);
+    const sx = LOGICAL_W * 0.5 + (wx - LOGICAL_W * 0.5) * scale;
+    const sy = LOGICAL_H * 0.5 + (wy - LOGICAL_H * 0.5) * scale;
+
+    const c = Math.floor(sx / CELL_W);
+    const r = Math.floor(sy / CELL_H);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+
+    const idx = r * COLS + c;
+    if (wz <= zBuf[idx]) return;
+    zBuf[idx] = wz;
+
+    const nl = Math.max(0.05, nx * -0.44 + ny * -0.52 + nz * 0.73);
+    const rim = Math.pow(Math.max(0, 1 - Math.abs(nz)), 1.6) * 0.14;
+    const depthBoost = Math.max(-0.08, Math.min(0.10, wz / 240));
+    const lum = Math.min(1, 0.20 + nl * 0.76 + rim + depthBoost + (isCrest ? 0.12 : 0));
+
+    charBuf[idx] = isFin
+      ? Math.max(1, Math.min(5, Math.round(1.4 + lum * 3.8)))
+      : Math.max(2, Math.min(RAMP.length - 1, Math.round(2.5 + lum * (RAMP.length - 3.5))));
+    fishBuf[idx] = fishKind;
+
+    const isEye =
+      !isFin && !isCrest && s >= 0.065 && s <= 0.115 && alphaNorm >= 0.56 && alphaNorm <= 0.78;
+    if (isEye) {
+      charBuf[idx] = RAMP.length - 1;
+      fishBuf[idx] = 2;
+      shadeBuf[idx] = 5;
+      return;
+    }
+
+    const spotNoise =
+      Math.sin(s * 13.5 + alphaNorm * 3.4 + fishKind * 2.1) +
+      0.55 * Math.cos(s * 23.0 - alphaNorm * 4.8);
+
+    let shadeIdx: number;
+    if (isFin) {
+      shadeIdx = lum > 0.74 ? 6 : Math.max(0, Math.min(2, Math.floor((1 - s * 0.4) * 2.2)));
+    } else if (isCrest) {
+      shadeIdx = lum > 0.80 ? 7 : 6;
+    } else if (fishKind === 1) {
+      if (s < 0.27) shadeIdx = lum > 0.86 ? 6 : lum > 0.65 ? 5 : 4;
+      else if (s < 0.76) {
+        if (lum > 0.90) shadeIdx = 7;
+        else if (spotNoise > 0.25) shadeIdx = lum > 0.6 ? 5 : 4;
+        else if (spotNoise > -0.35) shadeIdx = lum > 0.6 ? 3 : 2;
+        else shadeIdx = lum > 0.55 ? 2 : 1;
+      } else {
+        shadeIdx = lum > 0.68 ? 1 : 0;
+      }
+    } else {
+      if (s < 0.28) shadeIdx = lum > 0.84 ? 6 : lum > 0.58 ? 5 : 4;
+      else if (s < 0.76) {
+        if (lum > 0.90) shadeIdx = 7;
+        else if (spotNoise > 0.15) shadeIdx = lum > 0.55 ? 5 : 4;
+        else if (spotNoise > -0.45) shadeIdx = lum > 0.58 ? 3 : 2;
+        else shadeIdx = lum > 0.55 ? 2 : 1;
+      } else {
+        shadeIdx = lum > 0.65 ? 1 : 0;
+      }
+    }
+    shadeBuf[idx] = shadeIdx;
+  }
+
+  function drawKoiMesh(
+    which: 0 | 1,
+    theta: number,
+    time: number,
+    rx: number,
+    ry: number,
+    zAmp: number,
+    fishLen: number,
+    maxW: number
+  ): Vec3 {
+    const fishKind: 1 | 2 = which === 0 ? 1 : 2;
+    const swimFreq = 5.4;
+    const phaseOffset = which === 0 ? 0 : 2.3;
+
+    const BASE_NODES = 24;
+    const dsWorld = fishLen / (BASE_NODES - 1);
+    const baseSpine: Vec3[] = new Array(BASE_NODES);
+    let th = theta;
+    baseSpine[0] = evalOrbitPoint(th, which, koiFocus.x, koiFocus.y, rx, ry, zAmp);
+
+    for (let i = 1; i < BASE_NODES; i++) {
+      const eps = 0.015;
+      const pFwd = evalOrbitPoint(th + eps, which, koiFocus.x, koiFocus.y, rx, ry, zAmp);
+      const pBck = evalOrbitPoint(th - eps, which, koiFocus.x, koiFocus.y, rx, ry, zAmp);
+      const speed = Math.max(20, Math.hypot(pFwd.x - pBck.x, pFwd.y - pBck.y) / (2 * eps));
+      th -= dsWorld / speed;
+      baseSpine[i] = evalOrbitPoint(th, which, koiFocus.x, koiFocus.y, rx, ry, zAmp);
+    }
+
+    const spine: Vec3[] = new Array(BASE_NODES);
+    for (let i = 0; i < BASE_NODES; i++) {
+      const s = i / (BASE_NODES - 1);
+      const prev = baseSpine[Math.max(0, i - 1)];
+      const next = baseSpine[Math.min(BASE_NODES - 1, i + 1)];
+      const tx = next.x - prev.x;
+      const ty = next.y - prev.y;
+      const mag = Math.max(1e-4, Math.hypot(tx, ty));
+      const latX = -ty / mag;
+      const latY = tx / mag;
+      const env = 0.08 + 0.92 * Math.pow(s, 1.72);
+      const amp = maxW * 0.58 * env * Math.sin(time * swimFreq - s * 6.8 + phaseOffset);
+      spine[i] = {
+        x: baseSpine[i].x + latX * amp,
+        y: baseSpine[i].y + latY * amp,
+        z: baseSpine[i].z + Math.sin(time * 2.1 + s * 2.2 + phaseOffset) * 3.0,
+      };
+    }
+
+    const SUB_STEPS = 48;
+    for (let step = 0; step < SUB_STEPS; step++) {
+      const s = step / (SUB_STEPS - 1);
+      const fIdx = s * (BASE_NODES - 1);
+      const i0 = Math.min(BASE_NODES - 2, Math.floor(fIdx));
+      const frac = fIdx - i0;
+
+      const cx = spine[i0].x + (spine[i0 + 1].x - spine[i0].x) * frac;
+      const cy = spine[i0].y + (spine[i0 + 1].y - spine[i0].y) * frac;
+      const cz = spine[i0].z + (spine[i0 + 1].z - spine[i0].z) * frac;
+
+      const pPrev = spine[Math.max(0, i0)];
+      const pNext = spine[Math.min(BASE_NODES - 1, i0 + 1)];
+      const dx = pNext.x - pPrev.x;
+      const dy = pNext.y - pPrev.y;
+      const dz = pNext.z - pPrev.z;
+      const dMag = Math.max(1e-4, Math.hypot(dx, dy, dz));
+      const tx = dx / dMag;
+      const ty = dy / dMag;
+      const tz = dz / dMag;
+
+      const xyMag = Math.max(1e-4, Math.hypot(tx, ty));
+      const latX = -ty / xyMag;
+      const latY = tx / xyMag;
+      const upX = -tz * latY;
+      const upY = tz * latX;
+      const upZ = tx * latY - ty * latX;
+
+      if (s < 0.80) {
+        const wRadius = koiHalfWidth(s, maxW);
+        const hRadius = wRadius * 0.86;
+        const RINGS = 11;
+
+        for (let rIdx = 0; rIdx < RINGS; rIdx++) {
+          const alpha = ((rIdx / (RINGS - 1)) - 0.5) * 1.48 * Math.PI;
+          const sa = Math.sin(alpha);
+          const ca = Math.cos(alpha);
+          const alphaNorm = Math.abs(alpha) / (0.74 * Math.PI);
+
+          const nx = latX * sa + upX * ca;
+          const ny = latY * sa + upY * ca;
+          const nz = upZ * ca;
+          const nMag = Math.max(1e-4, Math.hypot(nx, ny, nz));
+
+          plotSample(
+            cx + latX * (sa * wRadius) + upX * (ca * hRadius),
+            cy + latY * (sa * wRadius) + upY * (ca * hRadius),
+            cz + upZ * (ca * hRadius),
+            nx / nMag,
+            ny / nMag,
+            nz / nMag,
+            fishKind,
+            s,
+            alphaNorm,
+            false,
+            false
+          );
+        }
+
+        if (s >= 0.28 && s <= 0.62) {
+          const df = Math.sin(((s - 0.28) / 0.34) * Math.PI);
+          const finH = maxW * 0.34 * df;
+          const sway = Math.sin(time * swimFreq - s * 7.2 + phaseOffset) * 2.0;
+          for (let k = 1; k <= 3; k++) {
+            const fh = k / 3;
+            plotSample(
+              cx + upX * (hRadius + finH * fh) + latX * sway * fh,
+              cy + upY * (hRadius + finH * fh) + latY * sway * fh,
+              cz + upZ * (hRadius + finH * fh),
+              upX, upY, Math.max(0.55, upZ),
+              fishKind, s, 0.05, true, true
+            );
+          }
+        }
+
+        if (s >= 0.22 && s <= 0.42) {
+          const pf = (s - 0.22) / 0.20;
+          const finReach = maxW * 0.92 * Math.pow(Math.sin(pf * Math.PI), 0.7);
+          const scull = Math.sin(time * swimFreq * 0.92 - 1.3 + phaseOffset) * 0.18;
+          for (const side of [-1, 1]) {
+            for (let k = 1; k <= 4; k++) {
+              const kf = k / 4;
+              const latOff = side * (wRadius * 0.85 + finReach * kf);
+              const sweepBack = kf * finReach * (0.45 + scull);
+              plotSample(
+                cx + latX * latOff + tx * sweepBack - upX * (kf * 2.5),
+                cy + latY * latOff + ty * sweepBack - upY * (kf * 2.5),
+                cz + tz * sweepBack - upZ * (kf * 2.5),
+                upX * 0.7, upY * 0.7, 0.82,
+                fishKind, s, 0.9, true, false
+              );
+            }
+          }
+        }
+      } else {
+        const tf = (s - 0.80) / 0.20;
+        const flare = maxW * (0.16 + 0.94 * Math.pow(tf, 0.85));
+        const innerNotch = tf > 0.35 ? flare * 0.32 * Math.pow((tf - 0.35) / 0.65, 1.2) : 0;
+        for (const side of [-1, 1]) {
+          for (let k = 0; k < 5; k++) {
+            const kf = k / 4;
+            const offset = innerNotch + (flare - innerNotch) * kf;
+            const flutter = Math.sin(time * swimFreq - s * 8.4 + side * 0.7 + phaseOffset) * 3.0 * tf;
+            plotSample(
+              cx + latX * (side * offset) + upX * flutter,
+              cy + latY * (side * offset) + upY * flutter,
+              cz + upZ * Math.cos(kf * 1.4) * 2.2,
+              upX * 0.5, upY * 0.5, 0.86,
+              fishKind, s, kf, true, false
+            );
+          }
+        }
+      }
+    }
+
+    return spine[BASE_NODES - 1];
+  }
+
+  function drawKoiFrame(nowMs: number) {
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // Subtle editorial water grid matching RF/Optics aesthetic
+    const darkMode = isDarkScheme();
+    const pal = darkMode ? PALETTE_DARK : PALETTE_LIGHT;
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = 0.20;
+    for (let x = 10; x < LOGICAL_W; x += 20) {
+      for (let y = 10; y < LOGICAL_H - 6; y += 20) ctx.fillRect(x, y, 1.1, 1.1);
+    }
+
+    zBuf.fill(-1e9);
+    charBuf.fill(-1);
+    fishBuf.fill(0);
+
+    // Gentle harmonious focus inside 460 x 300 pond (zero clipping against border)
+    const autoX = LOGICAL_W * 0.5 + 16 * Math.sin(koiTime * 0.22);
+    const autoY = LOGICAL_H * 0.5 + 10 * Math.cos(koiTime * 0.27);
+    const guided = koiPointer.active && nowMs - koiPointer.lastMove < 10000;
+    const clampedPtrX = Math.max(176, Math.min(284, koiPointer.x));
+    const clampedPtrY = Math.max(118, Math.min(182, koiPointer.y));
+    const targetX = guided ? autoX * 0.35 + clampedPtrX * 0.65 : autoX;
+    const targetY = guided ? autoY * 0.35 + clampedPtrY * 0.65 : autoY;
+
+    koiFocus.x += (targetX - koiFocus.x) * 0.065;
+    koiFocus.y += (targetY - koiFocus.y) * 0.065;
+
+    const rx = 104;
+    const ry = 66;
+    const zAmp = 54;
+    const fishLen = 144;
+    const maxW = 22.5;
+    const theta = koiTime * 0.58;
+
+    const tail1 = drawKoiMesh(0, theta, koiTime, rx, ry, zAmp, fishLen, maxW);
+    const tail2 = drawKoiMesh(1, theta, koiTime, rx, ry, zAmp, fishLen, maxW);
+
+    if (!paused && nowMs - lastRippleSpawn > 240) {
+      lastRippleSpawn = nowMs;
+      if (ripples.length > 18) ripples.splice(0, ripples.length - 18);
+      ripples.push({ x: tail1.x, y: tail1.y, born: nowMs, life: 1200, phase: Math.random() * 3 });
+      ripples.push({ x: tail2.x, y: tail2.y, born: nowMs, life: 1200, phase: Math.random() * 3 });
+    }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      const age = nowMs - rp.born;
+      if (age > rp.life) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      const tNorm = age / rp.life;
+      const c = Math.floor((rp.x + Math.sin(age * 0.004 + rp.phase) * 4) / CELL_W);
+      const r = Math.floor((rp.y + Math.cos(age * 0.003 + rp.phase) * 3) / CELL_H);
+      if (c < 0 || c >= COLS || r < 0 || r >= ROWS) continue;
+      const idx = r * COLS + c;
+      if (fishBuf[idx] === 0) {
+        fishBuf[idx] = 3;
+        charBuf[idx] = tNorm < 0.35 ? 11 : tNorm < 0.7 ? 12 : 13;
+        shadeBuf[idx] = tNorm < 0.35 ? 0 : tNorm < 0.7 ? 1 : 2;
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.font = '600 9.5px ui-monospace, "SFMono-Regular", Consolas, monospace';
+    ctx.textBaseline = 'top';
+
+    let lastStyle = '';
+    for (let r = 0; r < ROWS; r++) {
+      const rowOff = r * COLS;
+      const py = r * CELL_H;
+      for (let c = 0; c < COLS; c++) {
+        const idx = rowOff + c;
+        const fk = fishBuf[idx];
+        if (fk === 0) continue;
+
+        const sh = shadeBuf[idx];
+        const style =
+          fk === 1 ? pal.vermilion[sh] : fk === 2 ? pal.sumi[sh] : pal.ripple[sh];
+        if (style !== lastStyle) {
+          ctx.fillStyle = style;
+          lastStyle = style;
+        }
+        const chCode = charBuf[idx];
+        const ch =
+          chCode === 11 ? 'o' : chCode === 12 ? '°' : chCode === 13 ? '·' : RAMP[chCode] ?? '*';
+        ctx.fillText(ch, c * CELL_W, py);
+      }
+    }
+  }
+
+  function resize() {
+    const width = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
+    canvas.width = width;
+    canvas.height = Math.round(width * LOGICAL_H / LOGICAL_W);
+    ctx.setTransform(width / LOGICAL_W, 0, 0, width / LOGICAL_W, 0, 0);
+    const style = getComputedStyle(field);
+    const accent = getComputedStyle(field.querySelector('[aria-pressed="true"]')!).color;
+    ink = ctx.createLinearGradient(140, 0, 320, 0);
+    ink.addColorStop(0, style.color);
+    ink.addColorStop(.4, accent);
+    ink.addColorStop(.6, accent);
+    ink.addColorStop(1, style.color);
+    draw();
+  }
+
+  // Project a sampled wave field onto an oblique plane, drawing far rows first.
+  function drawWireframe() {
+    const optics = mode === 'optics';
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = .25;
+    for (let x = 10; x < LOGICAL_W; x += 20) {
+      for (let y = 10; y < 290; y += 20) ctx.fillRect(x, y, 1.1, 1.1);
+    }
+
+    const stride = steps + 1;
+    for (let j = 0; j <= steps; j++) {
+      for (let i = 0; i <= steps; i++) {
+        const u = i * 2 / steps - 1;
+        const v = j * 2 / steps - 1;
+        const x = (u - v) / 2;
+        const y = (u + v) / 2;
+        const r = Math.hypot(x - sourceX, y - sourceY);
+        let z: number;
+        if (optics) {
+          const delta = 33 * (x + .35 * y) - phase - sourceX * 12;
+          const airy = 1 / (1 + 4 * Math.sin(delta * .5) ** 2);
+          z = 115 * airy * Math.exp(-3 * (x * x + y * y));
+        } else {
+          const peak = Math.exp(-43 * r * r);
+          z = 116 * peak + (1 - peak) * 53 * Math.cos(25 * r - phase) * Math.exp(-1.85 * r);
+        }
+        heights[j * stride + i] = 163 + 113 * y - z;
+      }
+    }
+
+    const dx = 220 / steps;
+    ctx.lineWidth = .94;
+    ctx.globalAlpha = .84;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) ctx.lineTo(230 + i * dx, heights[i]);
+    ctx.stroke();
+    for (let j = 1; j <= steps; j++) {
+      const row = j * stride;
+      const start = 230 - j * dx;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++)
+        ctx.lineTo(start + i * dx, heights[row + i]);
+      for (let i = steps; i >= 0; i--)
+        ctx.lineTo(start + (i + 1) * dx, heights[row - stride + i]);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = .84;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const x = start + i * dx;
+        ctx.moveTo(x + dx, heights[row - stride + i]);
+        ctx.lineTo(x, heights[row + i]);
+        if (i < steps) ctx.lineTo(x + dx, heights[row + i + 1]);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    if (mode === 'koi') drawKoiFrame(performance.now());
+    else drawWireframe();
+  }
+
+  function tick(now: number) {
+    if (now - last >= 1000 / 30 - 1) {
+      const stepMs = Math.min(now - last, 80);
+      phase += stepMs * .0022;
+      koiTime += stepMs * .001;
+      draw();
+      last = now;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    motion.classList.toggle('paused', paused);
+    motion.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+    if (!paused && visible && !document.hidden) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  const modes = field.querySelectorAll<HTMLButtonElement>('[data-mode]');
+  modes.forEach(button => button.addEventListener('click', () => {
+    modes.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    mode = (button.dataset.mode as FieldMode) ?? 'koi';
+    sourceX = sourceY = 0;
+    koiPointer.active = false;
+    if (mode === 'koi') {
+      canvas.setAttribute('aria-label', 'Twin 3D ASCII koi swimming in harmony');
+      help.textContent = 'Move cursor or arrow keys to guide the koi.';
+    } else if (mode === 'optics') {
+      canvas.setAttribute('aria-label', 'Optical interference fringes');
+      help.textContent = 'Drag or use arrow keys to shift the fringes.';
+    } else {
+      canvas.setAttribute('aria-label', 'Radio wave field');
+      help.textContent = 'Drag or use arrow keys to move the source.';
+    }
+    resize();
+  }));
+
+  function move(x: number, y: number) {
+    sourceX = Math.max(-.47, Math.min(.47, x));
+    sourceY = Math.max(-.23, Math.min(.32, y));
+    if (mode === 'koi') {
+      koiPointer.active = true;
+      koiPointer.x = LOGICAL_W * 0.5 + sourceX * 110;
+      koiPointer.y = LOGICAL_H * 0.5 + sourceY * 95;
+      koiPointer.lastMove = performance.now();
+    }
+    draw();
+  }
+
+  function drag(e: PointerEvent) {
+    const box = canvas.getBoundingClientRect();
+    const nx = (e.clientX - box.left) / box.width;
+    const ny = (e.clientY - box.top) / box.height;
+    if (mode === 'koi') {
+      koiPointer.active = true;
+      koiPointer.x = nx * LOGICAL_W;
+      koiPointer.y = ny * LOGICAL_H;
+      koiPointer.lastMove = performance.now();
+      if (paused) draw();
+      return;
+    }
+    move((nx * LOGICAL_W - 230) / 220, (ny * LOGICAL_H - 163) / 113);
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    drag(e);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (mode === 'koi' || canvas.hasPointerCapture(e.pointerId)) drag(e);
+  });
+  canvas.addEventListener('pointerleave', () => {
+    if (mode === 'koi') koiPointer.active = false;
+  });
+  canvas.addEventListener('keydown', e => {
+    if (!['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].includes(e.key)) return;
+    e.preventDefault();
+    const step = ['ArrowRight', 'ArrowDown'].includes(e.key) ? .04 : -.04;
+    if (mode === 'optics' || ['ArrowLeft', 'ArrowRight'].includes(e.key)) move(sourceX + step, sourceY);
+    else move(sourceX, sourceY + step);
+  });
+  motion.addEventListener('click', () => { paused = !paused; sync(); });
+  reduced.addEventListener('change', () => { paused = reduced.matches; sync(); });
+  dark.addEventListener('change', resize);
+  document.addEventListener('visibilitychange', sync);
+  new MutationObserver(resize).observe(document.querySelector('meta[name="color-scheme"]')!, { attributes: true });
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(canvas);
+  resize();
+  sync();
+</script>

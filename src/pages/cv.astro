@@ -64,6 +64,9 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
               </div>
               <p class="text-xs sm:text-sm" style="color: var(--secondary);">{item.authors}</p>
               <p class="text-xs font-mono" style="color: var(--ink-subtle);">{item.venue}</p>
+              <ul class="list-disc pl-5 space-y-1 text-sm pt-2" style="color: var(--ink-muted);">
+                {item.bullets.map((bullet) => <li>{bullet}</li>)}
+              </ul>
             </div>
             <a
               href={`/projects/${item.slug}`}

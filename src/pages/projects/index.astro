@@ -24,7 +24,7 @@ const categories = [...new Set(projects.map(p => p.data.category))];
       <button type="button" hidden>Clear filters</button>
       <span role="status">{projects.length} projects</span>
     </form>
-    {projects.map(project => <ProjectCard project={project} />)}
+    {projects.map((project, i) => <ProjectCard project={project} eager={i < 3} />)}
     <p id="empty" class="py-10" hidden>No projects match both filters.</p>
   </section>
 </BaseLayout>
