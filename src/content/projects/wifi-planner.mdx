@@ -1,58 +1,68 @@
 ---
-title: "Uncertainty-Aware Indoor Wi-Fi Coverage Prediction & AP Placement"
-shortTitle: "Uncertainty-Aware Indoor Wi-Fi Planner (Graduation Project)"
-summary: "Leading a 5-person team building an open-source indoor Wi-Fi planner on Sionna RT ray tracing, a fast neural surrogate with per-prediction uncertainty (dB), and multi-objective Bayesian AP placement optimization."
-category: "Wireless & DSP"
+title: "MANAR — Smart Wi-Fi Planner: BIM-Aware Ray Tracing & Uncertainty-Aware Neural Surrogates"
+shortTitle: "MANAR — Smart Wi-Fi Planner (AI + Wireless Graduation Project)"
+summary: "Leading Team 21 building an offline Windows indoor Wi-Fi planner unifying 26 ms CPU COST 231 previews, on-demand NVIDIA Sionna RT ray tracing (154-room clinic verified in 6.2 s), Egypt NTRA spectrum rules, and Phase 2–3 uncertainty-aware neural surrogates & Bayesian AP optimization."
+category: "Wireless & AI"
 status: "Graduation Project"
 date: "2026 – Present"
 order: 1
 featured: true
 visibility: "private"
 repoUrl: "https://github.com/MemoXk/wifi-planner"
-tags: ["Sionna RT", "PyTorch", "ONNX Runtime", "BoTorch", "NSGA-II", "FastAPI", "React"]
+tags: ["Sionna RT 2.2", "AI + Wireless", "ITU-R P.2040-4", "COST 231", "PyTorch", "CQR / hetGP", "IFC OpenBIM"]
 metrics:
-  - label: "Team Role"
-    value: "Team Lead (5)"
-  - label: "Engines"
-    value: "Formula · RT · Surrogate"
-  - label: "Uncertainty"
-    value: "Per-pixel error (dB)"
-  - label: "Deployment"
-    value: "Windows Desktop App"
-coverImage: "/images/snapshots/wifi-planner-architecture.png"
-coverAlt: "System architecture diagram of the Wi-Fi AP placement Windows desktop application showing PyWebView React UI, FastAPI backend, SQLite job workers, and Formula/Sionna RT/Surrogate engines."
-coverCaption: "System snapshot from the private graduation project repository: PyWebView + React UI communicating with FastAPI workers across a unified path_gain(floor, APs) engine interface."
-role: "Team Lead · 2D Coverage Model & Training-Data Pipeline"
-advisor: "Supervised by Dr. Mahmoud Abdelaziz · Zewail City"
+  - label: "Live Map Refresh"
+    value: "26 ms (144 FPS)"
+  - label: "154-Room Clinic RT"
+    value: "6.2 s (4 maps)"
+  - label: "Ray Coverage (D=15)"
+    value: "0.0% No-Ray Area"
+  - label: "CI & Fuzz Tests"
+    value: "336 Tests · 308 IFCs"
+coverImage: "/images/snapshots/manar-clinic-raytracing.png"
+coverAlt: "154-room Medical-Dental Clinic coverage heatmaps comparing MANAR COST 231 formula preview against NVIDIA Sionna RT at ray depth 5 (30.6% no-ray area) and depth 15 (0.0% no-ray area)."
+coverCaption: "Verified 154-room Medical-Dental Clinic (3,497 m²) coverage comparison from MANAR Deliverable 3: COST 231 live preview vs. Sionna RT depth 5 vs. selected depth 15."
+role: "Team Leader · Signal Coverage Model & BIM/Data Pipeline Co-Owner"
+advisor: "Team 21 · Supervised by Dr. Mahmoud Abdelaziz · CIE 498/499, Zewail City"
 ---
 
-> **Repository visibility:** This graduation project repository (`MemoXk/wifi-planner`) is currently **private** while active development and thesis evaluation are underway. Architecture and design snapshots are presented here for review.
+> **Repository visibility:** `MemoXk/wifi-planner` is currently **private** while active Senior Design Project evaluation and Phase 2/3 AI surrogate research continue. Verified figures and engineering measurements from Deliverable 3 (*Proposed Design*) are documented below.
 
-## Overview
+## Motivation & AI + Wireless Vision
 
-Accurate indoor Wi-Fi access-point (AP) placement typically forces engineers to choose between fast empirical wall-loss heuristics (inaccurate in complex multipath geometry) and full electromagnetic ray tracing (physically faithful, yet far too slow for interactive layout search and optimization).
+Planning enterprise indoor Wi-Fi across concrete-heavy clinics, campuses, and offices in Egypt runs into four practical barriers: expensive recurring licenses (\$1,500–\$8,000/seat), manual floor-plan tracing that loses wall thickness and dielectric properties, foreign channel plans that ignore **Egypt NTRA SRD Release 1.3** indoor EIRP/DFS limits, and blueprint confidentiality rules prohibiting cloud uploads.
 
-Our graduation project resolves this tradeoff through a **three-phase Windows desktop application** backed by a unified propagation-engine interface (`path_gain(floor, APs) → radio maps`):
+**MANAR** solves this in three tightly coupled phases under one shared isotropic path-gain contract (`path_gain_db [AP, row, col]`):
 
-| Phase | Capability Delivered | Core Engine |
-| :--- | :--- | :--- |
-| **Phase 1 — App + Ray Tracer** | Import floorplans, inspect geometry overlays, place APs interactively, generate formula & Sionna RT coverage heatmaps, and compute three coverage scores with error bars | NumPy wall-loss formula + **Sionna RT 2.2** (GPU) |
-| **Phase 2 — Learned Surrogate** | Neural surrogate becomes the default engine for instant maps on any PC (via ONNX Runtime), while Sionna RT remains available as an on-demand **Verify** engine | **PyTorch → ONNX** surrogate with per-prediction error estimate (dB) |
-| **Phase 3 — Optimization** | Automated layout search balancing coverage, dead-zone risk, and AP count via multi-objective Bayesian Optimization vs. NSGA-II, greedy, random, and grid baselines | **BoTorch** + **pymoo** (NSGA-II) |
+1. **Phase 1 MVP (Built & Verified):** Local 100% offline Windows desktop app (`PyWebView + React + FastAPI + SQLite`, `13 MB` online / `121 MB` offline installer) importing OpenBIM **IFC 2x3/4/4.3** floors, running interactive **COST 231 + ITU-R P.2040-4** CPU previews (`26 ms` median refresh at `144 FPS` with 20 APs), and verifying layouts on demand with isolated **NVIDIA Sionna RT 2.2.0** GPU ray tracing on standard 4 GB VRAM laptops.
+2. **Phase 2 Research (AI + Wireless Surrogate):** Training a **PyTorch → ONNX** neural propagation surrogate on the Sionna RT data pipeline to predict multi-room radio maps in `< 50 ms` on any CPU PC — paired with **Conformalized Quantile Regression (CQR)** per-pixel uncertainty intervals (dB) and automatic out-of-distribution (OOD) fallback to Sionna RT (`> 50×` speedup).
+3. **Phase 3 Research (Stochastic AP Optimization):** Occupancy-aware multi-objective AP placement optimization using **heteroscedastic Gaussian Processes (`hetGP`) + `qNEHVI` Bayesian optimization** vs. NSGA-II to balance coverage, throughput, and fairness across varying room-demand scenarios.
 
-## My Responsibilities
+## My Ownership & Key Engineering Milestones
 
-- **Team Leadership:** Leading a five-person engineering team across propagation modeling, dataset generation, ML surrogate training, backend workers, and desktop UI integration.
-- **2D Coverage Modeling & Data Pipeline:** Co-owning the 2D indoor propagation coverage model and reproducible Sionna RT training-data generation pipeline used to train and benchmark the neural surrogate.
-- **Uncertainty-Aware Surrogate Direction:** Designing stochastic surrogate modeling so each predicted radio map carries a calibrated per-prediction uncertainty estimate (in dB) that informs downstream Bayesian acquisition functions.
+As **Team Leader** and co-owner of both the **Signal Coverage Model** and the **Data / IFC BIM Pipeline**:
 
-## Software & Worker Architecture
+- **Shared ITU-R P.2040-4 Material Physics (`2.4 / 5 / 6 GHz`):** Both the live COST 231 engine and Sionna RT consume identical frequency-dependent complex permittivity $\varepsilon'_r = a f^b$, $\sigma = c f^d$ and single-surface wall thickness (test `SW-217` eliminated double-counted concrete attenuation from the `-200 dB` numerical floor back to `-89 dB`, matching COST 231 within `6 dB`).
+- **Ray-Depth Convergence on Dense Geometry (154-Room Clinic):** On the 3,497 m² buildingSMART Medical-Dental Clinic (`602` walls, `8,750` candidate AP spots, imported from IFC in `13 s` with `0.05%` missed wall area), sweeping Sionna RT bounce depth cut false no-ray room area from **`30.6%` at depth 5 down to `0.0%` at depth 15** in `0.79 s/map` (`6.2 s` for a 4-map verification batch on an RTX 3050 Ti 4 GB).
+- **Egypt NTRA v1.3 Regulatory Guardrails:** Enforces indoor channels and EIRP caps (`20 / 23 / 24 dBm` across 2.4 / 5 / 6 GHz, blocking U-NII-2C/3, auto-backing off conducted TX power by antenna gain, and flagging DFS/TPC) at both the UI picker and post-propagation RF layer.
+- **Fault Isolation & CI Rigor:** `336` passing automated Windows CI tests and a `308`-file malformed IFC fuzz test with **zero main-application crashes**.
 
 <figure>
-  <img src="/images/snapshots/wifi-planner-architecture.png" alt="Wi-Fi AP placement desktop application architecture with PyWebView, React, FastAPI, SQLite, and modular RT/eval/opt/train workers" />
-  <figcaption>Snapshot from <code>docs/architecture/Architecture_PyWebView.png</code>: decoupled FastAPI backend with dedicated ray-tracing, evaluation, optimization, and training workers behind a single engine contract.</figcaption>
+  <img src="/images/snapshots/manar-clinic-raytracing.png" alt="Clinic floor coverage maps comparing COST 231 live formula engine against Sionna RT depth 5 and depth 15" />
+  <figcaption>154-room Medical-Dental Clinic (3,497 m²) ray-depth sweep on an RTX 3050 Ti (4 GB): live COST 231 formula preview vs. Sionna RT depth 5 (30.6% unreached room area) vs. selected depth 15 (0.0% unreached, 83.6% area &gt; −67 dBm).</figcaption>
 </figure>
 
-- **Desktop Frontend:** React + TypeScript UI hosted inside a lightweight **PyWebView (WebView2)** native Windows window featuring a Konva floorplan editor, 2D heatmap + Three.js 3D view, Plotly.js score plots with error bars, and live Pareto front inspection.
-- **Backend & Job Orchestration:** Python 3.12 **FastAPI + Pydantic** service with OpenAPI-generated TypeScript clients, WebSocket progress streaming, SQLite job queue, and compressed `.npz` radio-map storage.
-- **Modular Worker Pool:** Isolated `rt-worker` (Sionna RT GPU verification & label generation), `eval-worker` (occupancy/crowd link scoring with standard error), `train-worker` (PyTorch to ONNX export), and `opt-worker` (BoTorch & pymoo optimization).
+## Local Software & Worker Architecture
+
+<figure>
+  <img src="/images/snapshots/wifi-planner-architecture.png" alt="MANAR local Windows desktop architecture showing PyWebView React UI, FastAPI loopback API, SQLite queue, and isolated RT/eval/opt/train workers" />
+  <figcaption><code>Architecture_PyWebView.png</code>: local-only <code>127.0.0.1</code> loopback FastAPI backend with lease-recovered SQLite workers and a unified <code>path_gain(floor, APs)</code> engine contract shared across Formula, Sionna RT, and the Phase 2 neural surrogate.</figcaption>
+</figure>
+
+| Benchmark Metric (Deliverable 3) | Verified Result |
+| :--- | :--- |
+| Live COST 231 map refresh (20 AP drag) | **`26 ms` median** (`144 FPS` UI) |
+| 154-room clinic (3,497 m²) IFC2x3 import | **`13 s`** (`0.05%` missed wall area) |
+| Sionna RT 2.2.0 depth-15 verification (4 GB GPU) | **`0.79 s/map`** (`6.2 s` 4-map batch, `0.0%` no-ray) |
+| Weighted Pugh concept score vs. Commercial CAD | **`+0.82` (Rank #1)** across 10 criteria |
+| Automated tests & IFC fuzz resilience | **`336` CI tests passing** · `304/308` clean IFCs, `0` UI crashes |

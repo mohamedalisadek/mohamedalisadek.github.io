@@ -9,8 +9,8 @@ const projects = defineCollection({
     shortTitle: z.string().optional(),
     summary: z.string(),
     category: z.enum([
-      'Research & Photonics',
-      'Wireless & DSP',
+      'Wireless & AI',
+      'Optics & Photonics',
       'Embedded & Edge AI',
       'Deep Learning & CV',
     ]),

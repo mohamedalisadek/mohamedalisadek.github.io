@@ -5,58 +5,103 @@ import { profile } from '../data/profile';
 
 <BaseLayout
   title="CV & Research"
-  description="Curriculum Vitae of Mohammed Ali Sadek — Education, Research, Graduation Project, Internships, Technical Skills, and Certifications."
+  description="Curriculum Vitae of Mohammed Ali Sadek — AI + Wireless Communications, Optics & Photonics, Research, Experience, and Technical Skills."
 >
-  <section class="engineering-grid border-b" style="border-color: var(--border);">
-    <div class="site-container py-12 sm:py-16 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <div class="space-y-3 max-w-2xl">
-        <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--accent);">
+  <section class="site-container pt-8 sm:pt-12">
+    <div class="frosted-panel p-6 sm:p-9 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-2.5 max-w-2xl">
+        <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
           Curriculum Vitae
         </p>
         <h1 class="text-hero">{profile.name}</h1>
-        <p class="text-base sm:text-lg" style="color: var(--ink-muted);">
+        <p class="text-base" style="color: var(--ink-muted);">
           {profile.role}
         </p>
-        <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm font-mono pt-1" style="color: var(--ink-subtle);">
+        <div class="flex flex-wrap gap-x-5 gap-y-1.5 text-xs sm:text-sm font-mono pt-1" style="color: var(--ink-subtle);">
           <span>{profile.location}</span>
-          <a href={`mailto:${profile.email}`} class="underline underline-offset-4" style="color: var(--accent);">{profile.email}</a>
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4" style="color: var(--ink-muted);">linkedin.com/in/mohammed-sadek2710</a>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4" style="color: var(--ink-muted);">github.com/mohamedalisadek</a>
+          <a href={`mailto:${profile.email}`} class="underline underline-offset-4" style="color: var(--secondary);">{profile.email}</a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4" style="color: var(--ink-muted);">LinkedIn</a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4" style="color: var(--ink-muted);">GitHub</a>
         </div>
       </div>
 
       <button
         type="button"
         id="print-cv-btn"
-        class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-semibold cursor-pointer self-start sm:self-end shrink-0"
-        style="background-color: var(--surface); border-color: var(--border-strong); color: var(--ink);"
+        class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer self-start sm:self-end shrink-0"
+        style="background-color: var(--accent); color: var(--accent-contrast);"
       >
         <span>Print / Save PDF</span>
       </button>
     </div>
   </section>
 
-  <div class="site-container py-12 space-y-12 max-w-4xl">
+  <div class="site-container py-10 space-y-10 max-w-4xl">
+    <!-- Research & Senior Design -->
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
+        Research &amp; Senior Design
+      </h2>
+      <div class="space-y-4">
+        {profile.research.map((item) => (
+          <div class="card-surface p-5 sm:p-6 space-y-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-bold">
+                <a href={`/projects/${item.slug}`} class="no-underline hover:underline underline-offset-4" style="color: var(--ink);">
+                  {item.title}
+                </a>
+              </h3>
+              <span class="count-pill">{item.status}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-medium" style="color: var(--secondary);">{item.authors}</p>
+            <p class="text-xs font-mono" style="color: var(--ink-subtle);">{item.venue} · {item.meta}</p>
+            <ul class="list-disc pl-5 space-y-1 text-sm pt-1" style="color: var(--ink-muted);">
+              {item.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Industry & Lab Experience -->
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
+        Internships &amp; Experience
+      </h2>
+      <div class="space-y-4">
+        {profile.experience.map((exp) => (
+          <div class="card-surface p-5 sm:p-6 space-y-1.5">
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <h3 class="text-base font-bold">{exp.role}</h3>
+              <span class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.period}</span>
+            </div>
+            <p class="text-sm font-medium" style="color: var(--secondary);">{exp.organization}</p>
+            <p class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.context}</p>
+            <ul class="list-disc pl-5 space-y-1 text-sm pt-1" style="color: var(--ink-muted);">
+              {exp.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
     <!-- Education -->
     <section class="space-y-4">
-      <h2 class="text-xl sm:text-2xl font-bold pb-2 border-b" style="border-color: var(--border);">
+      <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
         Education
       </h2>
       <div class="card-surface p-5 sm:p-6 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-          <h3 class="text-lg font-bold">{profile.education.institution}</h3>
-          <span class="text-xs font-mono font-semibold" style="color: var(--accent);">{profile.education.period}</span>
+          <h3 class="text-base sm:text-lg font-bold">{profile.education.institution}</h3>
+          <span class="count-pill">{profile.education.period}</span>
         </div>
-        <p class="text-sm font-medium" style="color: var(--ink);">{profile.education.degree}</p>
-        <p class="text-sm font-mono" style="color: var(--ink-muted);">
-          <strong>GPA:</strong> {profile.education.gpaCumulative} · <strong>{profile.education.gpaRecent}</strong>
-        </p>
-        <div class="pt-2 space-y-2">
-          <h4 class="text-xs font-mono uppercase tracking-wider" style="color: var(--ink-subtle);">Key Coursework</h4>
+        <p class="text-sm font-medium" style="color: var(--ink-muted);">{profile.education.degree}</p>
+        <div class="pt-1 space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider" style="color: var(--ink-subtle);">Selected Coursework</h4>
           <ul class="flex flex-wrap gap-1.5" role="list">
             {profile.education.coursework.map((course) => (
               <li
-                class="text-xs px-2.5 py-1 rounded border"
+                class="text-xs px-2.5 py-1 rounded-md border"
                 style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--ink-muted);"
               >
                 {course}
@@ -67,100 +112,22 @@ import { profile } from '../data/profile';
       </div>
     </section>
 
-    <!-- Research Experience -->
+    <!-- Technical Skills (Ordered: Wireless -> AI -> Optics -> Embedded) -->
     <section class="space-y-4">
-      <h2 class="text-xl sm:text-2xl font-bold pb-2 border-b" style="border-color: var(--border);">
-        Research Experience
-      </h2>
-      <div class="space-y-4">
-        {profile.research.map((item) => (
-          <div class="card-surface p-5 sm:p-6 space-y-2.5">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 class="text-base sm:text-lg font-bold">
-                <a href={`/projects/${item.slug}`} class="no-underline hover:underline underline-offset-4" style="color: var(--ink);">
-                  {item.title}
-                </a>
-              </h3>
-              <span
-                class="text-xs font-mono px-2.5 py-0.5 rounded-full font-semibold"
-                style="background-color: var(--accent-soft); color: var(--accent);"
-              >
-                {item.status}
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm font-medium" style="color: var(--ink-muted);">{item.authors}</p>
-            <p class="text-xs font-mono" style="color: var(--ink-subtle);">{item.venue} · {item.meta}</p>
-            <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--ink-muted);">
-              {item.bullets.map((b) => <li>{b}</li>)}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Graduation Project Highlight -->
-    <section class="space-y-4">
-      <h2 class="text-xl sm:text-2xl font-bold pb-2 border-b" style="border-color: var(--border);">
-        Graduation Project
-      </h2>
-      <div class="card-surface p-5 sm:p-6 space-y-2.5">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-base sm:text-lg font-bold">
-            <a href="/projects/wifi-planner" class="no-underline hover:underline underline-offset-4" style="color: var(--ink);">
-              Uncertainty-Aware Indoor Wi-Fi Coverage Prediction and AP Placement
-            </a>
-          </h3>
-          <span class="text-xs font-mono" style="color: var(--accent);">2026 – Present</span>
-        </div>
-        <p class="text-xs font-mono" style="color: var(--ink-subtle);">
-          Supervised by Dr. Mahmoud Abdelaziz · Sionna RT · Python · PyTorch · BoTorch
-        </p>
-        <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--ink-muted);">
-          <li>Leading a five-person team building an open-source Wi-Fi planner on Sionna RT ray tracing; co-owning the 2D coverage model and training-data pipeline.</li>
-          <li>Developing a neural surrogate model to replace ray tracing for fast coverage-map prediction with a per-prediction error estimate (dB).</li>
-          <li>Next phase: multi-objective AP placement optimization driven by the uncertainty-aware surrogate without re-running ray tracing.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- Experience -->
-    <section class="space-y-4">
-      <h2 class="text-xl sm:text-2xl font-bold pb-2 border-b" style="border-color: var(--border);">
-        Industry &amp; Lab Experience
-      </h2>
-      <div class="space-y-4">
-        {profile.experience.map((exp) => (
-          <div class="card-surface p-5 sm:p-6 space-y-2">
-            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-              <h3 class="text-base sm:text-lg font-bold">{exp.role}</h3>
-              <span class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.period}</span>
-            </div>
-            <p class="text-sm font-medium" style="color: var(--accent);">{exp.organization}</p>
-            <p class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.context}</p>
-            <ul class="list-disc pl-5 space-y-1.5 text-sm pt-1" style="color: var(--ink-muted);">
-              {exp.bullets.map((b) => <li>{b}</li>)}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- Skills Matrix -->
-    <section class="space-y-4">
-      <h2 class="text-xl sm:text-2xl font-bold pb-2 border-b" style="border-color: var(--border);">
+      <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
         Technical Skills
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {profile.skills.map((group) => (
           <div class="card-surface p-5 space-y-3">
-            <h3 class="text-sm font-mono uppercase tracking-wider font-semibold" style="color: var(--accent);">
+            <h3 class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--secondary);">
               {group.category}
             </h3>
             <ul class="flex flex-wrap gap-1.5" role="list">
               {group.items.map((skill) => (
                 <li
-                  class="text-xs font-mono px-2.5 py-1 rounded border"
-                  style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--ink);"
+                  class="text-xs font-mono px-2.5 py-1 rounded-md border"
+                  style="background-color: var(--surface-solid); border-color: var(--border); color: var(--ink);"
                 >
                   {skill}
                 </li>
@@ -171,10 +138,10 @@ import { profile } from '../data/profile';
       </div>
     </section>
 
-    <!-- Certifications, Extracurriculars, Languages -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Certifications, Leadership & Languages -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div class="card-surface p-5 sm:p-6 space-y-3">
-        <h2 class="text-lg font-bold">Certifications</h2>
+        <h2 class="text-base font-bold">Certifications</h2>
         <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--ink-muted);">
           {profile.certifications.map((cert) => <li>{cert}</li>)}
         </ul>
@@ -182,7 +149,7 @@ import { profile } from '../data/profile';
 
       <div class="card-surface p-5 sm:p-6 space-y-4">
         <div class="space-y-2">
-          <h2 class="text-lg font-bold">Extracurricular Leadership</h2>
+          <h2 class="text-base font-bold">Leadership &amp; Activities</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--ink-muted);">
             {profile.extracurriculars.map((act) => <li>{act}</li>)}
           </ul>

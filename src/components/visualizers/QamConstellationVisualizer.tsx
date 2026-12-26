@@ -121,8 +121,8 @@ export default function QamConstellationVisualizer() {
       const border = styles.getPropertyValue('--border').trim() || '#dcd8ce';
       const ink = styles.getPropertyValue('--ink').trim() || '#131720';
       const inkMuted = styles.getPropertyValue('--ink-muted').trim() || '#444c5c';
-      const accent = styles.getPropertyValue('--accent').trim() || '#0d4fa8';
-      const errColor = styles.getPropertyValue('--private-ink').trim() || '#d97706';
+      const accent = styles.getPropertyValue('--secondary').trim() || '#2b5b8c';
+      const errColor = styles.getPropertyValue('--private-ink').trim() || '#7a4b10';
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, size, size);
@@ -230,7 +230,7 @@ export default function QamConstellationVisualizer() {
         <div className="space-y-1.5">
           <span
             className="inline-block text-xs font-mono px-2.5 py-0.5 rounded-full"
-            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+            style={{ backgroundColor: 'var(--secondary-soft)', color: 'var(--secondary)' }}
           >
             Wireless Baseband &amp; SDR · 16-QAM
           </span>

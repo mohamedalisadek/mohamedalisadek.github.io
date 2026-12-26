@@ -6,54 +6,69 @@ import ProjectCard from '../../components/ProjectCard.astro';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const categories = [
   'All',
-  'Research & Photonics',
-  'Wireless & DSP',
+  'Wireless & AI',
+  'Optics & Photonics',
   'Embedded & Edge AI',
   'Deep Learning & CV',
 ] as const;
+
+const countByCategory = (cat: string) =>
+  cat === 'All' ? projects.length : projects.filter((p) => p.data.category === cat).length;
 ---
 
 <BaseLayout
   title="Projects"
-  description="Engineering and research portfolio across wireless communications, photonics surrogates, embedded edge AI, and deep learning."
+  description="Projects ordered by focus: AI + Wireless Communications, Optics & Photonics, Embedded Edge AI, and Deep Learning."
 >
-  <section class="engineering-grid border-b" style="border-color: var(--border);">
-    <div class="site-container py-12 sm:py-16 space-y-4">
-      <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--accent);">
-        Portfolio Index · {projects.length} Case Studies
-      </p>
-      <h1 class="text-hero">Engineering &amp; Research Projects</h1>
-      <p class="text-lead max-w-2xl" style="color: var(--ink-muted);">
-        Public repositories, hardware deployments, and verified technical snapshots from active private research and
-        graduation repositories.
-      </p>
+  <section class="site-container pt-8 sm:pt-12">
+    <div class="frosted-panel p-6 sm:p-9 space-y-5">
+      <div class="space-y-2 max-w-2xl">
+        <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
+          Portfolio Index
+        </p>
+        <h1 class="text-hero">Projects &amp; Research</h1>
+        <p class="text-lead" style="color: var(--ink-muted);">
+          Ordered by focus — Wireless Communications &amp; AI first, followed by Optics &amp; Photonics, then Embedded
+          Edge AI and Computer Vision. Active research repositories are linked as private with verified snapshots.
+        </p>
+      </div>
 
-      <!-- Domain Filter Controls -->
-      <div class="flex flex-wrap gap-2 pt-3" role="group" aria-label="Filter projects by domain">
+      <div class="flex flex-wrap gap-2 pt-1" role="group" aria-label="Filter projects by domain">
         {categories.map((cat, idx) => (
           <button
             type="button"
             data-filter={cat}
             aria-pressed={idx === 0 ? 'true' : 'false'}
-            class="project-filter-btn tap-target px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium cursor-pointer transition-colors"
+            class="project-filter-btn tap-target inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer transition-colors"
             style={
               idx === 0
                 ? 'background-color: var(--accent); color: var(--accent-contrast); border-color: var(--accent);'
                 : 'background-color: var(--surface); color: var(--ink-muted); border-color: var(--border);'
             }
           >
-            {cat}
+            <span>{cat}</span>
+            <span
+              class="filter-count text-[0.7rem] font-mono px-1.5 py-0.5 rounded-md"
+              style={
+                idx === 0
+                  ? 'background-color: color-mix(in oklab, var(--accent-contrast) 18%, transparent); color: var(--accent-contrast);'
+                  : 'background-color: var(--accent-soft); color: var(--ink-muted);'
+              }
+            >
+              {countByCategory(cat)}
+            </span>
           </button>
         ))}
       </div>
+
       <p id="filter-status" class="text-xs font-mono" style="color: var(--ink-subtle);" aria-live="polite">
         Showing all {projects.length} projects
       </p>
     </div>
   </section>
 
-  <section class="site-container py-12">
-    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <section class="site-container py-10">
+    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
       {projects.map((project) => (
         <div class="project-item" data-category={project.data.category}>
           <ProjectCard project={project} />
@@ -79,14 +94,23 @@ const categories = [
       for (const btn of buttons) {
         const isCurrent = btn.dataset.filter === selected;
         btn.setAttribute('aria-pressed', String(isCurrent));
+        const badge = btn.querySelector<HTMLElement>('.filter-count');
         if (isCurrent) {
           btn.style.backgroundColor = 'var(--accent)';
           btn.style.color = 'var(--accent-contrast)';
           btn.style.borderColor = 'var(--accent)';
+          if (badge) {
+            badge.style.backgroundColor = 'color-mix(in oklab, var(--accent-contrast) 18%, transparent)';
+            badge.style.color = 'var(--accent-contrast)';
+          }
         } else {
           btn.style.backgroundColor = 'var(--surface)';
           btn.style.color = 'var(--ink-muted)';
           btn.style.borderColor = 'var(--border)';
+          if (badge) {
+            badge.style.backgroundColor = 'var(--accent-soft)';
+            badge.style.color = 'var(--ink-muted)';
+          }
         }
       }
 
@@ -100,6 +124,12 @@ const categories = [
 
     for (const btn of buttons) {
       btn.addEventListener('click', () => setActive(btn.dataset.filter ?? 'All'));
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const domainParam = params.get('domain');
+    if (domainParam && buttons.some((b) => b.dataset.filter === domainParam)) {
+      setActive(domainParam);
     }
   </script>
 </BaseLayout>

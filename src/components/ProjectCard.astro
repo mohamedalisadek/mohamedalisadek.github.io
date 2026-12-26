@@ -13,22 +13,26 @@ const isPrivate = data.visibility === 'private';
 <article class="card-container h-full">
   <div class="card-surface card-interactive h-full flex flex-col overflow-hidden">
     {data.coverImage && (
-      <a href={`/projects/${id}`} class="block border-b overflow-hidden" style="border-color: var(--border); background-color: #ffffff;">
+      <a
+        href={`/projects/${id}`}
+        class="block border-b overflow-hidden p-2.5"
+        style="border-color: var(--border); background-color: #ffffff;"
+      >
         <img
           src={data.coverImage}
           alt={data.coverAlt ?? `${data.title} technical snapshot`}
           loading="lazy"
           decoding="async"
-          class="w-full aspect-[16/9] object-contain p-2 transition-transform duration-300 hover:scale-[1.02]"
+          class="w-full aspect-[16/9] object-contain rounded-lg transition-transform duration-300 hover:scale-[1.015]"
         />
       </a>
     )}
 
-    <div class="p-5 sm:p-6 flex flex-col flex-1 gap-4">
+    <div class="p-5 sm:p-6 flex flex-col flex-1 gap-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium"
-          style="background-color: var(--accent-soft); color: var(--accent);"
+          class="inline-flex items-center px-2.5 py-1 rounded-full font-medium"
+          style="background-color: var(--secondary-soft); color: var(--secondary);"
         >
           {data.category}
         </span>
@@ -36,40 +40,24 @@ const isPrivate = data.visibility === 'private';
         <div class="flex items-center gap-2">
           {isPrivate ? (
             <span
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[0.72rem] font-medium border"
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[0.7rem] font-medium border"
               style="background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <rect x="3" y="11" width="18" height="11" rx="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
-              Private Repo
+              Private
             </span>
-          ) : data.visibility === 'public' ? (
-            <span
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[0.72rem] font-medium border"
-              style="background-color: var(--success-bg); color: var(--success-ink); border-color: var(--success-border);"
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-                <path d="M9 18c-4.51 2-5-2-7-2" />
-              </svg>
-              Public
-            </span>
-          ) : (
-            <span
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[0.72rem] font-medium border"
-              style="background-color: var(--secondary-soft); color: var(--secondary); border-color: var(--border);"
-            >
-              Hardware / Lab
-            </span>
-          )}
-          <span class="font-mono" style="color: var(--ink-subtle);">{data.date}</span>
+          ) : data.visibility === 'hardware' ? (
+            <span class="count-pill">Lab / SDR</span>
+          ) : null}
+          <span class="font-mono text-[0.75rem]" style="color: var(--ink-subtle);">{data.date}</span>
         </div>
       </div>
 
-      <div class="space-y-2">
-        <h3 class="text-lg sm:text-xl font-bold leading-snug">
+      <div class="space-y-1.5">
+        <h3 class="text-lg font-bold leading-snug">
           <a
             href={`/projects/${id}`}
             class="no-underline hover:underline underline-offset-4"
@@ -84,16 +72,16 @@ const isPrivate = data.visibility === 'private';
       </div>
 
       {data.metrics.length > 0 && (
-        <dl class="grid grid-cols-2 gap-2.5 pt-1">
+        <dl class="grid grid-cols-2 gap-2 pt-0.5">
           {data.metrics.slice(0, 2).map((metric) => (
             <div
-              class="rounded-lg px-3 py-2 border"
+              class="rounded-xl px-3 py-2 border"
               style="background-color: var(--bg-subtle); border-color: var(--border);"
             >
-              <dt class="text-[0.7rem] uppercase tracking-wider font-mono" style="color: var(--ink-subtle);">
+              <dt class="text-[0.68rem] uppercase tracking-wider font-mono" style="color: var(--ink-subtle);">
                 {metric.label}
               </dt>
-              <dd class="text-sm sm:text-base font-bold font-mono mt-0.5" style="color: var(--ink);">
+              <dd class="text-sm font-bold font-mono mt-0.5" style="color: var(--ink);">
                 {metric.value}
               </dd>
             </div>
@@ -101,11 +89,11 @@ const isPrivate = data.visibility === 'private';
         </dl>
       )}
 
-      <ul class="flex flex-wrap gap-1.5 mt-auto pt-2" role="list">
-        {data.tags.slice(0, 5).map((tag) => (
+      <ul class="flex flex-wrap gap-1.5 mt-auto pt-1" role="list">
+        {data.tags.slice(0, 4).map((tag) => (
           <li
-            class="text-xs font-mono px-2 py-0.5 rounded border"
-            style="background-color: var(--bg); color: var(--ink-muted); border-color: var(--border);"
+            class="text-[0.73rem] font-mono px-2.5 py-0.5 rounded-md border"
+            style="background-color: var(--surface-solid); color: var(--ink-muted); border-color: var(--border);"
           >
             {tag}
           </li>
@@ -116,9 +104,9 @@ const isPrivate = data.visibility === 'private';
         <a
           href={`/projects/${id}`}
           class="inline-flex items-center gap-1.5 font-semibold no-underline hover:underline underline-offset-4 tap-target"
-          style="color: var(--accent);"
+          style="color: var(--ink);"
         >
-          <span>Read case study</span>
+          <span>Case study</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
 
@@ -126,10 +114,10 @@ const isPrivate = data.visibility === 'private';
           {data.liveVisualizerSlug && (
             <a
               href={`/visualizers#${data.liveVisualizerSlug}`}
-              class="inline-flex items-center gap-1 text-xs font-mono font-semibold no-underline hover:underline underline-offset-4 tap-target"
+              class="inline-flex items-center text-xs font-mono font-semibold no-underline hover:underline underline-offset-4 tap-target"
               style="color: var(--secondary);"
             >
-              <span>Live demo</span>
+              Demo
             </a>
           )}
           {data.repoUrl && (
@@ -141,7 +129,7 @@ const isPrivate = data.visibility === 'private';
               style="color: var(--ink-subtle);"
               aria-label={isPrivate ? `${data.shortTitle ?? data.title} (Private GitHub repository)` : `${data.shortTitle ?? data.title} on GitHub`}
             >
-              <span>{isPrivate ? 'GitHub (Private)' : 'GitHub'}</span>
+              <span>{isPrivate ? 'Repo (Private)' : 'GitHub'}</span>
               <span aria-hidden="true">&#8599;</span>
             </a>
           )}

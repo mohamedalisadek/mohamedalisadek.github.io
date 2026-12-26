@@ -108,7 +108,7 @@ export default function HammingEccVisualizer() {
         <div className="space-y-1.5">
           <span
             className="inline-block text-xs font-mono px-2.5 py-0.5 rounded-full"
-            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+            style={{ backgroundColor: 'var(--secondary-soft)', color: 'var(--secondary)' }}
           >
             Information Theory &amp; Coding · Hamming (7,4)
           </span>

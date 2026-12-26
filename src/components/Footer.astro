@@ -3,17 +3,14 @@ import { profile } from '../data/profile';
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-20 border-t" style="border-color: var(--border); background-color: var(--bg-subtle);">
-  <div class="site-container py-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-    <div class="space-y-1.5">
-      <p class="font-semibold text-base" style="font-family: var(--font-display); color: var(--ink);">
-        {profile.name}
-      </p>
-      <p class="text-sm max-w-md" style="color: var(--ink-muted);">
-        Communication &amp; Information Engineering · Zewail City of Science and Technology · {profile.location}
+<footer class="mt-20 border-t" style="border-color: var(--border); background-color: color-mix(in oklab, var(--surface-solid) 68%, transparent); backdrop-filter: blur(12px);">
+  <div class="site-container py-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <div class="space-y-1">
+      <p class="font-semibold text-sm" style="font-family: var(--font-display); color: var(--ink);">
+        {profile.name} · {profile.location}
       </p>
       <p class="text-xs font-mono" style="color: var(--ink-subtle);">
-        &copy; {year} {profile.name} · Built with Astro, React Islands &amp; swappable CSS tokens
+        &copy; {year} · Wireless Communications &amp; AI · Optics &amp; Photonics
       </p>
     </div>
 
@@ -28,7 +25,7 @@ const year = new Date().getFullYear();
         LinkedIn
       </a>
       <a href="/cv" class="hover:underline underline-offset-4 tap-target inline-flex items-center" style="color: var(--ink-muted);">
-        CV &amp; Research
+        CV
       </a>
     </nav>
   </div>

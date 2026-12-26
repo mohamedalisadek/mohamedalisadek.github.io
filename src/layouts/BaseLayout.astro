@@ -14,11 +14,14 @@ interface Props {
 const {
   title,
   description = profile.subheadline,
-  ogImage = '/images/snapshots/wifi-planner-architecture.png',
+  ogImage = '/images/snapshots/manar-clinic-raytracing.png',
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, profile.siteUrl);
-const fullTitle = title === profile.name ? `${profile.name} | Communications, Photonics AI & Edge Systems` : `${title} | ${profile.name}`;
+const fullTitle =
+  title === profile.name
+    ? `${profile.name} | AI + Wireless Communications & Optics`
+    : `${title} | ${profile.name}`;
 ---
 
 <!doctype html>
@@ -33,10 +36,6 @@ const fullTitle = title === profile.name ? `${profile.name} | Communications, Ph
         const meta = document.querySelector('meta[name="color-scheme"]');
         if (meta && (stored === 'light' || stored === 'dark')) {
           meta.setAttribute('content', stored);
-        }
-        const pack = localStorage.getItem('theme-pack');
-        if (pack) {
-          document.documentElement.setAttribute('data-theme-pack', pack);
         }
       } catch {}
     </script>
@@ -57,7 +56,7 @@ const fullTitle = title === profile.name ? `${profile.name} | Communications, Ph
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
       rel="stylesheet"
     />
   </head>
