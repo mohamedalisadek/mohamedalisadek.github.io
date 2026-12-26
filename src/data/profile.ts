@@ -103,7 +103,8 @@ export const profile = {
       role: 'Robotics & Computer Vision Intern',
       organization: 'Zewail City of Science and Technology',
       period: 'Jun – Aug 2026',
-      context: 'Supervised by Prof. Ahmed Alsayed · YOLOv8 · Raspberry Pi',
+      context: 'YOLOv8 · Raspberry Pi',
+      summary: 'Solar-panel cleaning robot restoration with onboard Raspberry Pi YOLOv8 navigation and defect detection.',
       bullets: [
         'Restored a solar-panel cleaning robot (wheel & motor-driver repair) and deployed dual YOLOv8 models on Raspberry Pi for panel navigation and dust/electrical-damage detection.',
       ],
@@ -113,6 +114,7 @@ export const profile = {
       organization: 'Digital Egypt Pioneers Initiative (MCIT)',
       period: 'Oct – Dec 2025',
       context: 'Azure ML · PyTorch · ONNX · CARLA',
+      summary: 'Azure ML training pipelines and an ONNX-exported KITTI 3D object detector validated in the CARLA simulator.',
       bullets: [
         'Built Azure ML pipelines and a KITTI 3D object-detection capstone exported to ONNX and validated inside the CARLA autonomous-driving simulator.',
       ],
@@ -122,6 +124,7 @@ export const profile = {
       organization: 'National Telecommunication Institute (NTI)',
       period: 'Aug – Sep 2025',
       context: 'ESP32 · MQTT · RTOS',
+      summary: 'RTOS-based C and MicroPython firmware on ESP32 powering an MQTT smart lighting controller.',
       bullets: [
         'Developed C and MicroPython ESP32 firmware using RTOS principles and implemented an MQTT smart lighting controller.',
       ],
@@ -130,7 +133,8 @@ export const profile = {
       role: 'Communication Systems Intern',
       organization: 'WE – Telecom Egypt Training Sector',
       period: 'Jul – Aug 2025',
-      context: 'Optical Fiber · SDH / DWDM / GPON · VSAT',
+      context: 'Optical Fiber · DWDM · GPON · VSAT',
+      summary: 'Hands-on optical fiber splicing, FTTx/OLT power budgeting, SDH/DWDM/GPON transport, and VSAT satellite links.',
       bullets: [
         'Hands-on training in optical fiber splicing, testing, FTTx design, OLT power budgeting, SDH/DWDM/GPON transport, and VSAT satellite links.',
       ],

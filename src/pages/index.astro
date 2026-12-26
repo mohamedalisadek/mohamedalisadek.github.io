@@ -29,7 +29,7 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
         </p>
         <h1 id="name">{profile.name}<span aria-hidden="true">.</span></h1>
         <p class="bio">{profile.intro}</p>
-        <p class="bio">My work prioritizes wireless communications first, then optics and photonics, and embedded edge AI — from ray-traced indoor Wi-Fi and photonic surrogates to baseband SDRs. <a href="/cv">Full CV &amp; publications <span aria-hidden="true">↗</span></a></p>
+        <p class="bio">My work prioritizes wireless communications first, then optics and photonics, and embedded edge AI — from ray-traced indoor Wi-Fi and photonic surrogates to baseband SDRs.</p>
         <div class="contact">
           <a href={`mailto:${profile.email}`}>
             <Mail size={18} strokeWidth={1.7} aria-hidden="true" /> Email
@@ -90,17 +90,19 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
     <section class="additional" aria-labelledby="edu-exp">
       <div class="section-heading">
         <h2 class="text-section" id="edu-exp">Education &amp; experience</h2>
-        <a href="/cv">Full CV <ArrowRight size={17} strokeWidth={1.7} aria-hidden="true" /></a>
+        <a href="/Mohammed_Ali_Sadek_CV.pdf" download>Download CV <Download size={15} strokeWidth={1.8} aria-hidden="true" /></a>
       </div>
 
       <article class="card-surface edu-card">
         <img
           src="/images/zewail-city-campus.webp"
-          alt="Zewail City of Science and Technology campus"
-          class="edu-banner"
+          alt=""
+          aria-hidden="true"
+          class="edu-bg"
           loading="lazy"
           decoding="async"
         />
+        <div class="edu-scrim" aria-hidden="true"></div>
         <div class="edu-body">
           <div class="edu-head">
             <h3>{profile.education.institution}</h3>
@@ -122,7 +124,7 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
             </div>
             <h3>{exp.role}</h3>
             <p class="exp-org">{exp.organization}</p>
-            <p class="exp-desc">{exp.bullets[0]}</p>
+            <p class="exp-desc">{exp.summary}</p>
           </article>
         ))}
       </div>
@@ -218,20 +220,47 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
   .actions, .labs { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.65rem; }
   .actions a, .labs a { font-weight: 525; font-size: .93rem; padding-top: .55rem; }
   .additional { margin-top: 3.75rem; }
-  .edu-card { overflow: hidden; margin-top: .5rem; }
-  .edu-banner {
+  .edu-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 16rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background-color: #181816;
+    margin-top: .5rem;
+  }
+  .edu-bg {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    aspect-ratio: 3.4 / 1;
+    height: 100%;
     object-fit: cover;
     object-position: center 42%;
-    border-bottom: 1px solid var(--border);
-    display: block;
+    filter: brightness(0.46) contrast(1.04);
+    z-index: 0;
   }
-  .edu-body { padding: 1.25rem 1.4rem; }
+  .edu-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      to top,
+      rgba(16, 15, 13, 0.88) 0%,
+      rgba(16, 15, 13, 0.50) 58%,
+      rgba(16, 15, 13, 0.24) 100%
+    );
+  }
+  .edu-body {
+    position: relative;
+    z-index: 2;
+    padding: 1.5rem 1.65rem;
+  }
   .edu-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
-  .edu-head h3 { font-size: 1.18rem; font-weight: 570; }
-  .edu-degree { margin-top: .25rem; font-weight: 525; color: var(--ink); font-size: .96rem; }
-  .edu-courses { margin-top: .45rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.55; }
+  .edu-head h3 { font-size: 1.24rem; font-weight: 570; color: #faf9f5; }
+  .edu-head .count-pill { color: rgba(250, 249, 245, 0.84); }
+  .edu-degree { margin-top: .28rem; font-weight: 525; color: rgba(250, 249, 245, 0.94); font-size: .98rem; }
+  .edu-courses { margin-top: .45rem; color: rgba(250, 249, 245, 0.78); font-size: .9rem; line-height: 1.55; }
   .exp-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -258,8 +287,8 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
   @media (max-width: 45rem) {
     .intro { display: flex; flex-direction: column; align-items: start; margin-block: 2.4rem 3.2rem; gap: .8rem; }
     h1 { font-size: 9vw; margin: .85rem 0 .8rem; }
-    .edu-banner { aspect-ratio: 2.3 / 1; }
-    .edu-body { padding: 1rem 1.1rem; }
+    .edu-card { min-height: 14.5rem; }
+    .edu-body { padding: 1.15rem 1.2rem; }
     .exp-grid { grid-template-columns: 1fr; }
     .contact { gap: 0 4vw; margin-top: .9rem; }
     .contact a, .section-heading a { font-size: .86rem; gap: .3rem; }
