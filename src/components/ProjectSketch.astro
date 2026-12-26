@@ -1,0 +1,52 @@
+---
+interface Props { id: 'wifi-planner' | 'mzm-surrogate-kan-moe' | 'sdr-16qam-transceiver' }
+const { id } = Astro.props;
+const range = (length: number) => Array.from({length}, (_, i) => i);
+const grid = `dots-${id}`;
+---
+<svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
+  <defs>
+    <pattern id={grid} width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r=".55" fill="currentColor" opacity=".28"/>
+    </pattern>
+  </defs>
+  <rect width="180" height="112" fill={`url(#${grid})`} />
+  {id === 'wifi-planner' && (
+    <g stroke="currentColor" stroke-linejoin="round">
+      <g transform="matrix(.92 .42 -1 .46 78 15)" stroke-width="1.45">
+        <path d="M0 0H101V70H0ZM0 26H37V0M61 0V26H101M29 70V43H0M48 70V51H73V70M73 51H101" fill="var(--bg)" fill-opacity=".52"/>
+        <path d="M0 0v-14M101 0v-14M0 70V56M101 70V56" stroke-dasharray="3 3" />
+      </g>
+      <path d="M8 47V32L78 0v15M8 32l93 42v16M101 74l70-32v15M78 0l93 42" opacity=".48" stroke-width=".8" transform="translate(0 5)" />
+      <g stroke="var(--red)">
+        {range(7).map(i => <ellipse cx="91" cy="53" rx={8 + i * 7.9} ry={3.7 + i * 3.65} stroke-width="1.2" opacity={1 - i * .113} />)}
+        <path d="M91 53V34" stroke-width="1.5" />
+        <circle cx="91" cy="34" r="3.5" fill="var(--red)" />
+      </g>
+    </g>
+  )}
+  {id === 'mzm-surrogate-kan-moe' && (
+    <g stroke-width="1.1">
+      {range(18).map(i => (
+        <path stroke={i < 9 ? 'currentColor' : 'var(--red)'} opacity={.9 - .04 * (i % 9)}
+          d={`M-4 ${57 + Math.sin(i * .24) * 8} C45 57 44 ${-55 + i*13} 90 56 S136 ${167 - i*13} 184 55`}/>
+      ))}
+    </g>
+  )}
+  {id === 'sdr-16qam-transceiver' && (
+    <g>
+      <path d="M23 56H157M90 7V105" stroke="currentColor" opacity=".5"/>
+      {range(16).map(i => (
+        <g transform={`translate(${51 + i%4*26} ${17 + Math.floor(i/4)*26})`}>
+          {range(27).map(j => (
+            <circle cx={Math.cos(j*12.9+i)*j*.3} cy={Math.sin(j*2.7+i)*j*.28} r="1.1" fill="currentColor" opacity=".55"/>
+          ))}
+          <circle r="2.6" fill="var(--red)"/>
+        </g>
+      ))}
+    </g>
+  )}
+</svg>
+<style>
+  svg { width: 100%; border-radius: .35rem; background: var(--bg-subtle); }
+</style>

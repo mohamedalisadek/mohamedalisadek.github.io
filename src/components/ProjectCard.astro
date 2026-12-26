@@ -1,140 +1,52 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { ArrowUpRight } from 'lucide-react';
 
 interface Props {
   project: CollectionEntry<'projects'>;
 }
 
-const { project } = Astro.props;
-const { data, id } = project;
-const isPrivate = data.visibility === 'private';
+const { data, id } = Astro.props.project;
+const href = `/projects/${id}`;
 ---
-
-<article class="card-container h-full">
-  <div class="card-surface card-interactive h-full flex flex-col overflow-hidden">
-    {data.coverImage && (
-      <a
-        href={`/projects/${id}`}
-        class="block border-b overflow-hidden p-2.5"
-        style="border-color: var(--border); background-color: #ffffff;"
-      >
-        <img
-          src={data.coverImage}
-          alt={data.coverAlt ?? `${data.title} technical snapshot`}
-          loading="lazy"
-          decoding="async"
-          class="w-full aspect-[16/9] object-contain rounded-lg transition-transform duration-300 hover:scale-[1.015]"
-        />
-      </a>
-    )}
-
-    <div class="p-5 sm:p-6 flex flex-col flex-1 gap-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span
-          class="inline-flex items-center px-2.5 py-1 rounded-full font-medium"
-          style="background-color: var(--secondary-soft); color: var(--secondary);"
-        >
-          {data.category}
-        </span>
-
-        <div class="flex items-center gap-2">
-          {isPrivate ? (
-            <span
-              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[0.7rem] font-medium border"
-              style="background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);"
-            >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-              Private
-            </span>
-          ) : data.visibility === 'hardware' ? (
-            <span class="count-pill">Lab / SDR</span>
-          ) : null}
-          <span class="font-mono text-[0.75rem]" style="color: var(--ink-subtle);">{data.date}</span>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <h3 class="text-lg font-bold leading-snug">
-          <a
-            href={`/projects/${id}`}
-            class="no-underline hover:underline underline-offset-4"
-            style="color: var(--ink);"
-          >
-            {data.shortTitle ?? data.title}
-          </a>
-        </h3>
-        <p class="text-sm leading-relaxed" style="color: var(--ink-muted);">
-          {data.summary}
-        </p>
-      </div>
-
-      {data.metrics.length > 0 && (
-        <dl class="grid grid-cols-2 gap-2 pt-0.5">
-          {data.metrics.slice(0, 2).map((metric) => (
-            <div
-              class="rounded-xl px-3 py-2 border"
-              style="background-color: var(--bg-subtle); border-color: var(--border);"
-            >
-              <dt class="text-[0.68rem] uppercase tracking-wider font-mono" style="color: var(--ink-subtle);">
-                {metric.label}
-              </dt>
-              <dd class="text-sm font-bold font-mono mt-0.5" style="color: var(--ink);">
-                {metric.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      <ul class="flex flex-wrap gap-1.5 mt-auto pt-1" role="list">
-        {data.tags.slice(0, 4).map((tag) => (
-          <li
-            class="text-[0.73rem] font-mono px-2.5 py-0.5 rounded-md border"
-            style="background-color: var(--surface-solid); color: var(--ink-muted); border-color: var(--border);"
-          >
-            {tag}
-          </li>
-        ))}
-      </ul>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t text-sm" style="border-color: var(--border);">
-        <a
-          href={`/projects/${id}`}
-          class="inline-flex items-center gap-1.5 font-semibold no-underline hover:underline underline-offset-4 tap-target"
-          style="color: var(--ink);"
-        >
-          <span>Case study</span>
-          <span aria-hidden="true">&rarr;</span>
+<article data-category={data.category} data-visibility={data.visibility} data-demo={String(!!data.liveVisualizerSlug)}>
+  {data.coverImage && <img src={data.coverImage} alt={data.coverAlt ?? ''} loading="lazy" decoding="async" />}
+  <div>
+    <p class="meta">{data.category} · {data.date}{data.visibility === 'private' && ' · Private repository'}</p>
+    <h2><a href={href}>{data.shortTitle ?? data.title} <ArrowUpRight size={18} strokeWidth={1.6} className="inline" aria-hidden="true" /></a></h2>
+    <p>{data.preview ?? data.summary}</p>
+    <div class="links">
+      {data.liveVisualizerSlug && <a href={`/visualizers#${data.liveVisualizerSlug}`}>Try demo</a>}
+      {data.repoUrl && data.visibility !== 'private' && (
+        <a href={data.repoUrl} target="_blank" rel="noopener noreferrer">
+          GitHub ↗
         </a>
-
-        <div class="flex items-center gap-3">
-          {data.liveVisualizerSlug && (
-            <a
-              href={`/visualizers#${data.liveVisualizerSlug}`}
-              class="inline-flex items-center text-xs font-mono font-semibold no-underline hover:underline underline-offset-4 tap-target"
-              style="color: var(--secondary);"
-            >
-              Demo
-            </a>
-          )}
-          {data.repoUrl && (
-            <a
-              href={data.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-xs font-mono no-underline hover:underline underline-offset-4 tap-target"
-              style="color: var(--ink-subtle);"
-              aria-label={isPrivate ? `${data.shortTitle ?? data.title} (Private GitHub repository)` : `${data.shortTitle ?? data.title} on GitHub`}
-            >
-              <span>{isPrivate ? 'Repo (Private)' : 'GitHub'}</span>
-              <span aria-hidden="true">&#8599;</span>
-            </a>
-          )}
-        </div>
-      </div>
+      )}
     </div>
   </div>
 </article>
+
+<style>
+  article:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--border);
+    position: relative;
+    color: var(--ink-muted);
+  }
+  img { width: 23%; aspect-ratio: 16/10; object-fit: contain; background: white; border: 1px solid var(--border); border-radius: .35rem; }
+  .meta { font: .8rem/1.5 var(--font-mono); color: var(--ink-subtle); }
+  h2 { font-size: 1.35rem; font-weight: 570; line-height: 1.25; margin-block: .4rem; }
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  h2 a:hover, .links a { color: var(--secondary); }
+  .links { display: flex; gap: 1.5rem; }
+  .links a { font-size: .89rem; font-weight: 520; padding-top: .5rem; position: relative; }
+  .links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 42rem) {
+    article:not([hidden]) { align-items: start; font-size: .93rem; }
+    img { display: none; }
+    h2 { font-size: 1.2rem; }
+  }
+</style>

@@ -4,206 +4,100 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const categories = [
-  'All',
-  'Wireless & AI',
-  'Optics & Photonics',
-  'Embedded & Edge AI',
-  'Deep Learning & CV',
-] as const;
-
-const visFilters = [
-  { id: 'all', label: 'All Projects' },
-  { id: 'public', label: 'Public Repos' },
-  { id: 'private', label: 'Private Snapshots' },
-  { id: 'demo', label: 'With Live Visualizer' },
-] as const;
-
-const countByCategory = (cat: string) =>
-  cat === 'All' ? projects.length : projects.filter((p) => p.data.category === cat).length;
+const categories = [...new Set(projects.map(p => p.data.category))];
 ---
-
-<BaseLayout
-  title="Projects"
-  description="Complete catalog of 11 Wireless & AI, Optics & Photonics, Embedded Edge AI, and Deep Learning projects."
->
-  <div class="site-container pt-6 sm:pt-10 pb-6">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-      <!-- Floating Sunlit-Prism Filter Panel (inspired directly by reference Category/Filters glass card) -->
-      <aside class="lg:col-span-4 xl:col-span-3 projects-sticky-sidebar">
-        <div class="prism-card p-5 sm:p-6 space-y-5">
-          <div class="flex items-center justify-between">
-            <h1 class="text-xl font-bold tracking-tight">Projects</h1>
-            <span class="count-pill" id="filter-total-pill">{projects.length}</span>
-          </div>
-
-          <div class="space-y-2">
-            <p class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--ink-subtle);">
-              Field
-            </p>
-            <div class="flex flex-col gap-1.5" role="group" aria-label="Filter projects by field">
-              {categories.map((cat, idx) => (
-                <button
-                  type="button"
-                  data-filter-domain={cat}
-                  aria-pressed={idx === 0 ? 'true' : 'false'}
-                  class="domain-btn tap-target w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-sm font-medium cursor-pointer transition-all"
-                  style={
-                    idx === 0
-                      ? 'background-color: var(--surface-solid); color: var(--ink); border-color: var(--border-strong); box-shadow: var(--shadow-card);'
-                      : 'background-color: transparent; color: var(--ink-muted); border-color: transparent;'
-                  }
-                >
-                  <span>{cat}</span>
-                  <span class="count-pill">{countByCategory(cat)}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div class="space-y-2 pt-2 border-t" style="border-color: var(--border);">
-            <p class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--ink-subtle);">
-              Access &amp; Interactive
-            </p>
-            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter by repository visibility or demo">
-              {visFilters.map((vf, idx) => (
-                <button
-                  type="button"
-                  data-filter-access={vf.id}
-                  aria-pressed={idx === 0 ? 'true' : 'false'}
-                  class="access-btn tap-target px-3 py-1.5 rounded-full border text-xs font-mono font-medium cursor-pointer transition-colors"
-                  style={
-                    idx === 0
-                      ? 'background-color: var(--accent); color: var(--accent-contrast); border-color: var(--accent);'
-                      : 'background-color: var(--surface-solid); color: var(--ink-muted); border-color: var(--border);'
-                  }
-                >
-                  {vf.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div class="pt-1 space-y-2">
-            <button
-              type="button"
-              id="reset-filters-btn"
-              class="pill-btn-primary tap-target w-full"
-            >
-              Reset All Filters
-            </button>
-            <p id="filter-status" class="text-[0.72rem] font-mono text-center" style="color: var(--ink-subtle);" aria-live="polite">
-              Showing all {projects.length} projects
-            </p>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Project Cards Grid -->
-      <section class="lg:col-span-8 xl:col-span-9 space-y-5" aria-label="Project list">
-        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {projects.map((project) => (
-            <div
-              class="project-item reveal-on-scroll"
-              data-category={project.data.category}
-              data-visibility={project.data.visibility}
-              data-has-demo={project.data.liveVisualizerSlug ? 'true' : 'false'}
-            >
-              <ProjectCard project={project} />
-            </div>
-          ))}
-        </div>
-
-        <div id="empty-filter-state" hidden class="frosted-panel p-8 text-center space-y-3">
-          <p class="text-base font-semibold">No projects match this filter combination.</p>
-          <button type="button" id="empty-reset-btn" class="pill-btn-primary tap-target">
-            Show all {projects.length} projects
-          </button>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <script>
-    const domainBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.domain-btn'));
-    const accessBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.access-btn'));
-    const items = Array.from(document.querySelectorAll<HTMLElement>('.project-item'));
-    const status = document.getElementById('filter-status');
-    const totalPill = document.getElementById('filter-total-pill');
-    const emptyState = document.getElementById('empty-filter-state');
-
-    let selectedDomain = 'All';
-    let selectedAccess = 'all';
-
-    const applyFilters = () => {
-      let visible = 0;
-
-      for (const item of items) {
-        const domainOk = selectedDomain === 'All' || item.dataset.category === selectedDomain;
-        const accessOk =
-          selectedAccess === 'all' ||
-          (selectedAccess === 'demo' && item.dataset.hasDemo === 'true') ||
-          item.dataset.visibility === selectedAccess;
-        const show = domainOk && accessOk;
-        item.hidden = !show;
-        if (show) visible++;
-      }
-
-      for (const btn of domainBtns) {
-        const active = btn.dataset.filterDomain === selectedDomain;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.style.backgroundColor = active ? 'var(--surface-solid)' : 'transparent';
-        btn.style.color = active ? 'var(--ink)' : 'var(--ink-muted)';
-        btn.style.borderColor = active ? 'var(--border-strong)' : 'transparent';
-        btn.style.boxShadow = active ? 'var(--shadow-card)' : 'none';
-      }
-
-      for (const btn of accessBtns) {
-        const active = btn.dataset.filterAccess === selectedAccess;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.style.backgroundColor = active ? 'var(--accent)' : 'var(--surface-solid)';
-        btn.style.color = active ? 'var(--accent-contrast)' : 'var(--ink-muted)';
-        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
-      }
-
-      if (totalPill) totalPill.textContent = String(visible);
-      if (emptyState) emptyState.hidden = visible > 0;
-      if (status) {
-        status.textContent =
-          selectedDomain === 'All' && selectedAccess === 'all'
-            ? `Showing all ${visible} projects`
-            : `Showing ${visible} matching project${visible === 1 ? '' : 's'}`;
-      }
-    };
-
-    domainBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        selectedDomain = btn.dataset.filterDomain ?? 'All';
-        applyFilters();
-      })
-    );
-
-    accessBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        selectedAccess = btn.dataset.filterAccess ?? 'all';
-        applyFilters();
-      })
-    );
-
-    const resetAll = () => {
-      selectedDomain = 'All';
-      selectedAccess = 'all';
-      applyFilters();
-    };
-
-    document.getElementById('reset-filters-btn')?.addEventListener('click', resetAll);
-    document.getElementById('empty-reset-btn')?.addEventListener('click', resetAll);
-
-    const params = new URLSearchParams(window.location.search);
-    const domainParam = params.get('domain');
-    if (domainParam && domainBtns.some((b) => b.dataset.filterDomain === domainParam)) {
-      selectedDomain = domainParam;
-      applyFilters();
-    }
-  </script>
+<BaseLayout title="Projects" description="My projects in wireless communications, optics, embedded systems and machine learning.">
+  <section class="site-container pt-10 sm:pt-14">
+    <h1 class="text-hero">Projects</h1>
+    <form id="filters" aria-label="Filter projects">
+      <select name="domain" aria-label="Field">
+        <option value="">All fields</option>
+        {categories.map(category => <option>{category}</option>)}
+      </select>
+      <select name="access" aria-label="Access or demo">
+        <option value="">All projects</option>
+        <option value="public">Public repositories</option>
+        <option value="private">Private repositories</option>
+        <option value="hardware">Hardware</option>
+        <option value="demo">With a demo</option>
+      </select>
+      <button type="button" hidden>Clear filters</button>
+      <span role="status">{projects.length} projects</span>
+    </form>
+    {projects.map(project => <ProjectCard project={project} />)}
+    <p id="empty" class="py-10" hidden>No projects match both filters.</p>
+  </section>
 </BaseLayout>
+
+<style>
+  form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    margin: 1.5rem 0 .75rem;
+    font-size: .94rem;
+  }
+  select, button { min-height: 44px; }
+  select {
+    color: var(--ink);
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--bg);
+    padding-right: .75rem;
+  }
+  button { color: var(--secondary); }
+  span { margin-left: auto; font: .85rem var(--font-mono); color: var(--ink-subtle); }
+  @media (max-width: 32rem) {
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; font-size: .82rem; }
+    select { width: 100%; min-width: 0; padding-right: 0; }
+    button { text-align: left; }
+    span { grid-column: 2; padding-block: .8rem; }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filters')!;
+  const domain = form.querySelector<HTMLSelectElement>('[name=domain]')!;
+  const access = form.querySelector<HTMLSelectElement>('[name=access]')!;
+  const items = document.querySelectorAll<HTMLElement>('[data-category]');
+  const params = new URLSearchParams(location.search);
+  for (const select of [domain, access]) {
+    const value = params.get(select.name);
+    if (value && Array.from(select.options).some(option => option.value === value)) {
+      select.value = value;
+    }
+  }
+
+  function filter() {
+    let count = 0;
+    for (const item of items) {
+      const fieldMatches = !domain.value || item.dataset.category === domain.value;
+      const accessMatches = access.value === 'demo' ? item.dataset.demo === 'true'
+        : !access.value || item.dataset.visibility === access.value;
+      item.hidden = !fieldMatches || !accessMatches;
+      if (!item.hidden) count++;
+    }
+    form.querySelector('span')!.textContent = `${count} project${count === 1 ? '' : 's'}`;
+    form.querySelector('button')!.hidden = !domain.value && !access.value;
+    document.getElementById('empty')!.hidden = count > 0;
+  }
+
+  function update() {
+    filter();
+    const url = new URL(location.href);
+    for (const select of [domain, access]) {
+      if (select.value) url.searchParams.set(select.name, select.value);
+      else url.searchParams.delete(select.name);
+    }
+    history.replaceState(null, '', url);
+  }
+
+  form.addEventListener('change', update);
+  form.querySelector('button')!.addEventListener('click', () => {
+    form.reset();
+    update();
+    domain.focus();
+  });
+  window.addEventListener('pageshow', filter);
+  filter();
+</script>

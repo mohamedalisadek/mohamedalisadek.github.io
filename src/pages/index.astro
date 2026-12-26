@@ -1,346 +1,156 @@
 ---
-import { getCollection } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { ArrowRight, ArrowUpRight, Download, Mail, MapPin } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroSignalCanvas from '../components/HeroSignalCanvas';
-import CopyEmailButton from '../components/CopyEmailButton';
+import ProjectSketch from '../components/ProjectSketch.astro';
 import { profile } from '../data/profile';
 
-const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const totalCount = allProjects.length;
-const wirelessCount = allProjects.filter((p) => p.data.category === 'Wireless & AI').length;
-const opticsCount = allProjects.filter((p) => p.data.category === 'Optics & Photonics').length;
-const systemsCount = totalCount - wirelessCount - opticsCount;
+const selected = ['wifi-planner', 'mzm-surrogate-kan-moe', 'sdr-16qam-transceiver'] as const;
+const work = await Promise.all(selected.map(async id => {
+  const project = await getEntry('projects', id);
+  if (!project) throw new Error('Missing selected project ' + id);
+  return { id, data: project.data };
+}));
 ---
-
-<BaseLayout title={profile.name} description={profile.subheadline}>
-  <!-- Stage 1: Sunlit-Prism Hero (Zero repeated lists, alive optical/RF stage) -->
-  <section class="site-container pt-6 sm:pt-10">
-    <div class="frosted-panel p-6 sm:p-10 lg:p-12">
-      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        <div class="lg:col-span-7 space-y-5">
-          <!-- Name & Affiliation up front -->
-          <div class="space-y-2">
-            <p class="text-xs sm:text-[0.8rem] font-mono font-medium tracking-tight" style="color: var(--secondary);">
-              Communication &amp; Information Engineering · Zewail City of Science and Technology
-            </p>
-            <h1 class="text-hero">{profile.name}</h1>
-          </div>
-
-          <p class="text-lead max-w-xl" style="color: var(--ink-muted);">
-            Focused on <strong>AI + Wireless</strong> and <strong>propagation modeling</strong>, alongside building{' '}
-            <strong>neural surrogates</strong> and <strong>reverse engineering</strong> — spanning ray-traced indoor
-            Wi-Fi, computational optics &amp; photonics, and embedded edge AI.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
-            <span
-              class="inline-flex items-center px-3 py-1 rounded-full font-semibold"
-              style="background-color: var(--accent); color: var(--accent-contrast);"
-            >
-              AI + Wireless &amp; Propagation
-            </span>
-            <span class="count-pill">Surrogates</span>
-            <span class="count-pill">Reverse Engineering</span>
-            <span class="count-pill">Optics</span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <a href="/projects" class="pill-btn-primary tap-target">
-              <span>Projects ({totalCount})</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-            <a href="/visualizers" class="pill-btn-glass tap-target">
-              <span>Labs</span>
-              <span class="count-pill">5</span>
-            </a>
-            <a href="/Mohammed_Ali_Sadek_CV.pdf" download class="pill-btn-glass tap-target">
-              <span>Download CV &darr;</span>
-            </a>
-            <CopyEmailButton client:load email={profile.email} compact />
-          </div>
-        </div>
-
-        <!-- Floating Prismatic Glass Wavefront Instrument -->
-        <div class="lg:col-span-5">
-          <HeroSignalCanvas client:load />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Stage 2: Flagship Spotlight — MANAR with Representative App & Ray-Tracing Backdrop -->
-  <section class="site-container pt-10 sm:pt-14 reveal-on-scroll">
-    <div class="prism-card p-6 sm:p-9 lg:p-10">
-      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-6 space-y-4">
-          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span
-              class="px-2.5 py-1 rounded-full font-semibold"
-              style="background-color: var(--secondary-soft); color: var(--secondary);"
-            >
-              01 · Flagship AI + Wireless
-            </span>
-            <span
-              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-medium"
-              style="background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);"
-            >
-              Private Repo · Graduation Project
-            </span>
-          </div>
-
-          <h2 class="text-section">MANAR — Smart Wi-Fi Planner</h2>
-
-          <p class="text-sm sm:text-base leading-relaxed" style="color: var(--ink-muted);">
-            Leading Team 21 building an offline BIM-aware indoor Wi-Fi planner that couples live <strong>COST 231 + ITU-R
-            P.2040-4</strong> previews with on-demand <strong>NVIDIA Sionna RT 2.2</strong> ray tracing — laying the
-            training pipeline for <strong>uncertainty-aware neural surrogates (CQR)</strong> and Bayesian AP optimization.
-          </p>
-
-          <dl class="grid grid-cols-3 gap-2.5 pt-1">
-            {[
-              { k: 'Live Refresh', v: '26 ms' },
-              { k: 'Clinic Floor', v: '154 Rooms' },
-              { k: 'Depth-15 RT', v: '0.0% No-Ray' },
-            ].map((stat) => (
-              <div class="rounded-2xl p-3 border" style="background-color: var(--surface-solid); border-color: var(--border);">
-                <dt class="text-[0.66rem] font-mono uppercase" style="color: var(--ink-subtle);">{stat.k}</dt>
-                <dd class="text-sm sm:text-base font-bold font-mono mt-0.5" style="color: var(--ink);">{stat.v}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div class="flex flex-wrap items-center gap-2.5 pt-2">
-            <a href="/projects/wifi-planner" class="pill-btn-primary tap-target">
-              <span>Read MANAR Case Study &rarr;</span>
-            </a>
-            <a href="/visualizers#manar-wifi" class="pill-btn-glass tap-target">
-              <span>Try MANAR Lite Demo</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Representative Layered MANAR Visual Showcase -->
-        <div class="lg:col-span-6 space-y-3">
-          <a
-            href="/projects/wifi-planner"
-            class="block rounded-2xl overflow-hidden border shadow-lg transition-transform duration-300 hover:scale-[1.015]"
-            style="border-color: var(--border-strong); background-color: var(--surface-solid);"
-          >
-            <img
-              src="/images/snapshots/manar-raytraced-ui-light.webp"
-              alt="MANAR desktop application in light theme showing live Sionna RT 2.2.0 ray-traced indoor Wi-Fi coverage map across Building B"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              class="show-in-light w-full aspect-[16/10] object-cover"
-            />
-            <img
-              src="/images/snapshots/manar-raytraced-ui-dark.webp"
-              alt="MANAR desktop application in dark theme showing live Sionna RT 2.2.0 ray-traced indoor Wi-Fi coverage map across Building B"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              class="show-in-dark w-full aspect-[16/10] object-cover"
-            />
+<BaseLayout title={profile.name}>
+  <div class="site-container">
+    <section class="intro" aria-labelledby="name">
+      <div>
+        <p class="location">
+          <MapPin size={16} strokeWidth={1.9} color="var(--red)" aria-hidden="true" />
+          {profile.location}
+          <time id="cairo-time"></time>
+        </p>
+        <h1 id="name">{profile.name}<span aria-hidden="true">.</span></h1>
+        <p class="bio">{profile.intro}</p>
+        <div class="contact">
+          <a href={`mailto:${profile.email}`}>
+            <Mail size={18} strokeWidth={1.7} aria-hidden="true" /> Email
           </a>
-          <div class="grid grid-cols-2 gap-3">
-            <a
-              href="/projects/wifi-planner"
-              class="block rounded-xl overflow-hidden border transition-transform duration-300 hover:scale-[1.02]"
-              style="border-color: var(--border); background-color: #ffffff;"
-            >
-              <img
-                src="/images/snapshots/manar-duplex-3d.webp"
-                alt="MANAR 3D BIM wall-check view for imported IFC Duplex floor model"
-                loading="lazy"
-                decoding="async"
-                class="w-full aspect-[16/10] object-cover block"
-              />
-            </a>
-            <a
-              href="/projects/wifi-planner"
-              class="block rounded-xl overflow-hidden border transition-transform duration-300 hover:scale-[1.02] p-1.5"
-              style="border-color: var(--border); background-color: #ffffff;"
-            >
-              <img
-                src="/images/snapshots/manar-clinic-raytracing.webp"
-                alt="154-room Medical-Dental Clinic Sionna RT ray-depth convergence comparison"
-                loading="lazy"
-                decoding="async"
-                class="w-full aspect-[16/10] object-contain block"
-              />
-            </a>
-          </div>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.32-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.25.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.15c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .8Z"/>
+            </svg>
+            GitHub
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M1.5 0h17A1.5 1.5 0 0 1 20 1.5v17a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 0 18.5v-17A1.5 1.5 0 0 1 1.5 0ZM3 7h3v10H3zM4.5 2.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM8 7v10h3v-5.3c0-2.9 3.3-3.1 3.3-.1V17h3v-6c0-4.8-4.7-5.1-6.3-2.8V7Z"/>
+            </svg>
+            LinkedIn
+          </a>
+          <a href="/Mohammed_Ali_Sadek_CV.pdf" download>
+            <Download size={17} strokeWidth={1.8} aria-hidden="true" /> CV
+          </a>
         </div>
       </div>
-    </div>
-  </section>
+      <img class="koi" src="/images/koi.webp" width="900" height="900" alt="" fetchpriority="high" />
+    </section>
 
-  <!-- Stage 3: Focused Domain Bento (Optics & Photonics + Wireless/Systems — Zero full-card duplication) -->
-  <section class="site-container pt-8 sm:pt-10 reveal-on-scroll">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Optics & Photonics Highlight -->
-      <div class="lg:col-span-6 card-surface card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono font-semibold" style="color: var(--secondary);">
-              02 · Optics &amp; Photonics
-            </span>
-            <a href="/projects?domain=Optics%20%26%20Photonics" class="count-pill no-underline hover:underline">
-              {opticsCount} projects &rarr;
-            </a>
+    <section aria-labelledby="selected">
+      <div class="section-heading">
+        <h2 class="text-section" id="selected">Selected work</h2>
+        <a href="/projects">All projects <ArrowRight size={17} strokeWidth={1.7} aria-hidden="true" /></a>
+      </div>
+      {work.map(({id, data}) => (
+        <a class="project" href={`/projects/${id}`}>
+          <ProjectSketch id={id} />
+          <div>
+            <h3>{data.shortTitle ?? data.title}</h3>
+            <p>{data.preview ?? data.summary}</p>
           </div>
-
-          <h2 class="text-xl sm:text-2xl font-bold">Computational Photonics &amp; Interferometry</h2>
-
-          <div class="space-y-2.5 pt-1">
-            <a
-              href="/projects/mzm-surrogate-kan-moe"
-              class="block rounded-2xl p-3.5 border no-underline transition-colors hover:border-[var(--border-strong)]"
-              style="background-color: var(--surface-solid); border-color: var(--border);"
-            >
-              <div class="flex items-center justify-between gap-2 text-xs font-mono">
-                <strong style="color: var(--ink);">Silicon MZM KAN &amp; MoE Surrogates</strong>
-                <span class="count-pill">IICC 2027</span>
-              </div>
-              <p class="text-xs mt-1" style="color: var(--ink-muted);">
-                Co-authored paper · −67% test error vs. parameter-matched MLP; 481 samples beat 7,691-sample MLP.
-              </p>
-            </a>
-
-            <a
-              href="/projects/wedge-interferometer"
-              class="block rounded-2xl p-3.5 border no-underline transition-colors hover:border-[var(--border-strong)]"
-              style="background-color: var(--surface-solid); border-color: var(--border);"
-            >
-              <div class="flex items-center justify-between gap-2 text-xs font-mono">
-                <strong style="color: var(--ink);">Opto-Fluidic Wedge Interferometer</strong>
-                <span
-                  class="px-2 py-0.5 rounded-full text-[0.68rem] border"
-                  style="background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);"
-                >
-                  Private
-                </span>
-              </div>
-              <p class="text-xs mt-1" style="color: var(--ink-muted);">
-                Fabry–Pérot forward simulators (v1→v3), Fraunhofer diffraction parasites &amp; 10k-pair vision dataset.
-              </p>
-            </a>
-          </div>
-        </div>
-
-        <a
-          href="/projects/wedge-interferometer"
-          class="block rounded-xl overflow-hidden border p-1.5"
-          style="border-color: var(--border); background-color: #ffffff;"
-        >
-          <img
-            src="/images/snapshots/wedge-parasitic-stages.webp"
-            alt="Wedge interferometer progressive parasitic diffraction stages vs real Zeiss CCD glucose frame"
-            loading="lazy"
-            decoding="async"
-            class="w-full aspect-[21/7] object-cover rounded-lg block"
-          />
+          <span class="year">{data.date.match(/\d{4}/)?.[0]}</span>
+          <ArrowUpRight size={22} strokeWidth={1.5} className="arrow" aria-hidden="true" />
         </a>
-      </div>
-
-      <!-- Physical-Layer Wireless & Edge AI Index -->
-      <div class="lg:col-span-6 card-surface card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5">
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono font-semibold" style="color: var(--secondary);">
-              03 · Wireless PHY, O-RAN &amp; Edge AI
-            </span>
-            <a href="/projects" class="count-pill no-underline hover:underline">
-              {wirelessCount + systemsCount} more &rarr;
-            </a>
-          </div>
-
-          <h2 class="text-xl sm:text-2xl font-bold">From Baseband RF to Embedded Silicon</h2>
-
-          <ul class="space-y-2 pt-1" role="list">
-            {[
-              {
-                title: 'Open RAN xApp Conflict Resolution (LP vs. QP)',
-                meta: '<0.5 ms exact solvers · 9,540 verified runs · 39-page PDF',
-                href: '/projects/oran-conflict-resolution',
-                pill: 'O-RAN',
-              },
-              {
-                title: 'Synchronized IEEE 802.11a OFDM Receiver',
-                meta: '9-stage baseband chain · 53/53 Annex G tests passing',
-                href: '/projects/ieee-80211a-ofdm-receiver',
-                pill: 'OFDM',
-              },
-              {
-                title: 'ADAS-Edge-AI: PIC16F877A + Raspberry Pi TFLite',
-                meta: 'Bare-metal safety ISRs · quantized lane vision · Firebase',
-                href: '/projects/adas-edge-ai',
-                pill: 'Edge AI',
-              },
-              {
-                title: 'PCB AOI (95.8%) · EEG TCN (95.2%) · LFW Siamese (89.0%)',
-                meta: 'Controlled computer vision & biomedical deep learning studies',
-                href: '/projects?domain=Deep%20Learning%20%26%20CV',
-                pill: 'CV / DL',
-              },
-            ].map((row) => (
-              <li>
-                <a
-                  href={row.href}
-                  class="flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 border no-underline transition-colors hover:border-[var(--border-strong)]"
-                  style="background-color: var(--surface-solid); border-color: var(--border);"
-                >
-                  <div class="min-w-0">
-                    <div class="text-sm font-semibold truncate" style="color: var(--ink);">{row.title}</div>
-                    <div class="text-xs truncate mt-0.5" style="color: var(--ink-muted);">{row.meta}</div>
-                  </div>
-                  <span class="count-pill shrink-0">{row.pill}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t text-xs font-mono" style="border-color: var(--border);">
-          <a href="/cv" class="font-semibold no-underline hover:underline" style="color: var(--secondary);">
-            Internships &amp; Full CV &rarr;
-          </a>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer" class="no-underline hover:underline" style="color: var(--ink-muted);">
-            github.com/{profile.githubHandle} &#8599;
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Stage 4: Single-Row Interactive Lab Launcher -->
-  <section class="site-container pt-8 reveal-on-scroll">
-    <div class="frosted-panel px-5 py-4 sm:px-7 sm:py-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex items-center gap-2.5 shrink-0">
-        <span class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--secondary);">
-          Live Labs
-        </span>
-        <span class="text-sm font-semibold" style="color: var(--ink);">Run in browser:</span>
-      </div>
-
-      <div class="flex flex-wrap gap-2">
-        {[
-          { label: '01 MANAR Wi-Fi', href: '/visualizers#manar-wifi' },
-          { label: '02 O-RAN LP/QP', href: '/visualizers#oran-arbiter' },
-          { label: '03 16-QAM SDR', href: '/visualizers#qam-constellation' },
-          { label: '04 Hamming ECC', href: '/visualizers#hamming-ecc' },
-          { label: '05 Wedge Optics', href: '/visualizers#wedge-interferometer' },
-        ].map((lab) => (
-          <a
-            href={lab.href}
-            class="tap-target inline-flex items-center px-3.5 py-1.5 rounded-full border text-xs font-mono font-medium no-underline transition-colors hover:border-[var(--border-strong)]"
-            style="background-color: var(--surface-solid); border-color: var(--border); color: var(--ink);"
-          >
-            {lab.label}
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
+      ))}
+    </section>
+  </div>
 </BaseLayout>
+
+<script>
+  const clock = document.getElementById('cairo-time')!;
+  const format = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit'
+  });
+  function showTime() {
+    clock.textContent = format.format(new Date());
+  }
+  showTime();
+  setInterval(showTime, 15000);
+</script>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36%;
+    align-items: center;
+    gap: 3%;
+    margin-block: clamp(3.5rem, 4.4vw, 4rem) clamp(3rem, 4.7vw, 4.5rem);
+  }
+  .location, .contact, .contact a, .section-heading, .section-heading a {
+    display: flex; align-items: center;
+  }
+  .location {
+    gap: .45rem;
+    font: .88rem var(--font-mono);
+    color: var(--ink-muted);
+  }
+  time:not(:empty)::before { content: '/'; color: var(--border-strong); margin-right: .55rem; }
+  h1 {
+    font: 445 clamp(2.2rem, 5.22vw, 3.92rem)/1.08 var(--font-display);
+    letter-spacing: -.043em;
+    word-spacing: .075em;
+    margin: 1.6rem 0 1rem;
+  }
+  h1 span { color: var(--red); }
+  .bio {
+    max-width: 34rem;
+    color: var(--ink-muted);
+    font-size: clamp(1rem, 1.46vw, 1.16rem);
+    line-height: 1.66;
+    text-wrap: pretty;
+  }
+  .contact { margin-top: 1.35rem; flex-wrap: wrap; gap: 0 clamp(1rem, 2.2vw, 2rem); }
+  .contact a, .section-heading a {
+    min-height: 44px;
+    gap: .5rem;
+    font-size: .94rem;
+    font-weight: 525;
+  }
+  .koi { width: 100%; transform: rotate(-13deg); }
+  .section-heading { justify-content: space-between; margin-bottom: .85rem; }
+  .section-heading h2 { padding-top: .25em; }
+  .section-heading a { color: var(--secondary); }
+  .project {
+    display: grid;
+    grid-template-columns: 9.75rem 1fr auto auto;
+    align-items: center;
+    gap: 1.9rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .project h3 { font-size: 1.32rem; font-weight: 570; line-height: 1.3; }
+  .project p { text-wrap: pretty; color: var(--ink-muted); margin-top: .4rem; line-height: 1.55; }
+  .year { font: .9rem var(--font-mono); color: var(--ink-subtle); }
+  .contact a:hover, .project:hover h3, .project:hover :global(.arrow) { color: var(--secondary); }
+  .section-heading a:hover { text-decoration: underline; text-underline-offset: .25rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .project :global(.arrow) { transition: transform .2s; }
+    .project:hover :global(.arrow) { transform: translate(3px,-3px); }
+  }
+  @media (max-width: 53rem) {
+    .project { grid-template-columns: 7rem 1fr auto; gap: 1.2rem; }
+    .year { display: none; }
+  }
+  @media (max-width: 45rem) {
+    .intro { display: flex; flex-direction: column; align-items: start; margin-block: 3rem; gap: 1.8rem; }
+    .koi { width: min(58vw, 15rem); align-self: center; }
+    h1 { font-size: 9vw; margin: 1.35rem 0 .8rem; }
+    .contact { gap: 0 4vw; margin-top: .9rem; }
+    .contact a, .section-heading a { font-size: .86rem; gap: .3rem; }
+    .project { grid-template-columns: 22% 1fr auto; gap: .85rem; align-items: start; padding-block: 1.25rem; }
+    .project p { font-size: .9rem; }
+    .project h3 { font-size: 1.1rem; }
+    .project :global(.arrow) { width: 1.1rem; }
+  }
+</style>

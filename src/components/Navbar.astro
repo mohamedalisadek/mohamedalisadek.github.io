@@ -1,409 +1,87 @@
 ---
 import { profile } from '../data/profile';
+import { Moon, Sun, Search } from 'lucide-react';
 
-const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
-
-const navItems = [
-  { href: '/', label: 'Home', short: 'Home', icon: 'home' },
-  { href: '/projects', label: 'Projects', short: 'Projects', icon: 'projects' },
-  { href: '/visualizers', label: 'Visualizers', short: 'Lab', icon: 'lab' },
-  { href: '/cv', label: 'CV & Research', short: 'CV', icon: 'cv' },
-] as const;
-
-function isCurrent(href: string) {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-const currentSectionLabel =
-  pathname === '/'
-    ? 'Overview'
-    : pathname.startsWith('/projects/')
-      ? 'Case Study'
-      : pathname.startsWith('/projects')
-        ? 'Projects'
-        : pathname.startsWith('/visualizers')
-          ? 'Visualizers Lab'
-          : pathname.startsWith('/cv')
-            ? 'CV & Research'
-            : 'Portfolio';
+const links = [
+  ['Home', '/'],
+  ['Projects', '/projects'],
+  ['Labs', '/visualizers'],
+  ['CV', '/cv'],
+];
+const path = Astro.url.pathname;
 ---
-
-<!-- Desktop Floating Expandable Translucent Glass Sidebar -->
-<aside class="desktop-rail" id="desktop-rail" aria-label="Workspace sidebar" data-expanded="false">
-  <div class="rail-top">
-    <a
-      href="/"
-      class="rail-btn rail-brand-link tap-target"
-      aria-label={`${profile.name} — Home`}
-      title={profile.name}
-    >
-      <span class="rail-icon" aria-hidden="true">
-        <span class="rail-monogram">MS</span>
-      </span>
-      <span class="rail-label rail-brand-text">
-        <span class="rail-brand-name">{profile.shortName}</span>
-        <span class="rail-brand-sub">Zewail City · CIE</span>
-      </span>
-    </a>
-
-    <button
-      type="button"
-      data-rail-pin
-      aria-expanded="false"
-      aria-label="Pin sidebar expanded"
-      title="Lock sidebar open"
-      class="rail-pin-btn"
-    >
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="9 18 15 12 9 6" />
-      </svg>
-    </button>
-  </div>
-
-  <hr class="rail-divider" aria-hidden="true" />
-
-  <nav class="rail-nav" aria-label="Primary">
-    <ul class="rail-list" role="list">
-      {navItems.map((item) => (
-        <li>
-          <a
-            href={item.href}
-            aria-current={isCurrent(item.href) ? 'page' : undefined}
-            aria-label={item.label}
-            title={item.label}
-            class="rail-btn tap-target"
-          >
-            <span class="rail-icon" aria-hidden="true">
-              {item.icon === 'home' && (
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 10.5 12 3l9 7.5" />
-                  <path d="M5 9.5V20h14V9.5" />
-                </svg>
-              )}
-              {item.icon === 'projects' && (
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                </svg>
-              )}
-              {item.icon === 'lab' && (
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M2 12h4l3-8 6 16 3-8h4" />
-                </svg>
-              )}
-              {item.icon === 'cv' && (
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="8" y1="13" x2="16" y2="13" />
-                  <line x1="8" y1="17" x2="13" y2="17" />
-                </svg>
-              )}
-            </span>
-            <span class="rail-label">{item.label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+<header class="site-container site-header">
+  <a href="/" aria-label={`${profile.name} home`} class="signature">
+    <svg viewBox="0 0 100 52" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 37C11 25 19 7 22 6C25 5 14 38 15 39C17 41 33 9 37 8C40 7 27 34 31 36C34 38 48 10 54 6C55 5 48 24 47 32Q46 38 53 33"/>
+        <path d="M37 29Q43 26 60 24M84 11C96 0 54 14 62 21C67 25 86 26 79 32C72 38 44 42 50 36Q55 31 94 26" />
+      </g>
+      <circle cx="90" cy="36" r="3.3" fill="var(--red)" />
+    </svg>
+  </a>
+  <nav aria-label="Main">
+    {links.map(([label, href]) => (
+      <a href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+    ))}
   </nav>
-
-  <hr class="rail-divider" aria-hidden="true" />
-
-  <div class="rail-utilities">
-    <button
-      type="button"
-      data-open-palette
-      class="rail-btn tap-target"
-      aria-label="Quick search (Ctrl+K)"
-      title="Search (Ctrl+K)"
-    >
-      <span class="rail-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="7" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
-      </span>
-      <span class="rail-label">Search</span>
+  <div class="tools">
+    <button type="button" data-open-palette aria-label="Search" title="Search (Ctrl or ⌘ + K)">
+      <Search size={19} strokeWidth={1.7} aria-hidden="true" />
     </button>
-
-    <button
-      type="button"
-      data-theme-toggle
-      class="theme-toggle rail-btn tap-target"
-      title="Switch color scheme"
-    >
-      <span class="rail-icon">
-        <span class="icon-to-dark items-center justify-center">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-          </svg>
-          <span class="visually-hidden">Switch to dark theme</span>
-        </span>
-        <span class="icon-to-light items-center justify-center">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-          <span class="visually-hidden">Switch to light theme</span>
-        </span>
-      </span>
-      <span class="rail-label">Theme</span>
+    <button type="button" id="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+      <Moon size={19} strokeWidth={1.7} className="show-in-light" aria-hidden="true" />
+      <Sun size={20} strokeWidth={1.7} className="show-in-dark" aria-hidden="true" />
     </button>
-
-    <button
-      type="button"
-      data-koi-toggle
-      aria-pressed="false"
-      class="rail-btn tap-target"
-      aria-label="Pause or resume background 3D ASCII koi"
-      title="Koi Motion"
-    >
-      <span class="rail-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 12c2.5-3 5.5-3 8 0s5.5 3 8 0 3.5-2.5 4-1" />
-          <path d="M2 17c2.5-2.5 5.5-2.5 8 0s5.5 2.5 8 0 3.5-2 4-1" />
-        </svg>
-      </span>
-      <span class="rail-label" data-koi-label>Pause Koi</span>
-    </button>
-
-    <a
-      href={profile.github}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="rail-btn tap-target"
-      aria-label="GitHub profile"
-      title="GitHub"
-    >
-      <span class="rail-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-          <path d="M9 18c-4.51 2-5-2-7-2" />
-        </svg>
-      </span>
-      <span class="rail-label">GitHub</span>
-    </a>
-  </div>
-
-  <div class="rail-footer">
-    <a
-      href="/Mohammed_Ali_Sadek_CV.pdf"
-      download
-      class="rail-btn tap-target"
-      aria-label="Download CV (PDF)"
-      title="Download CV PDF"
-    >
-      <span class="rail-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v12" />
-          <polyline points="7 11 12 16 17 11" />
-          <path d="M5 20h14" />
-        </svg>
-      </span>
-      <span class="rail-label">CV PDF</span>
-    </a>
-  </div>
-</aside>
-
-<!-- Responsive Top Bar (slim context/search bar on desktop, full responsive navbar on mobile/tablet) -->
-<header class="site-header" id="site-header">
-  <div class="site-container header-inner" id="header-inner">
-    <div class="flex items-center gap-3 min-w-0">
-      <a
-        href="/"
-        class="mobile-brand inline-flex items-center gap-2.5 no-underline tap-target"
-        aria-label={`${profile.name} — Home`}
-      >
-        <span
-          class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-mono text-xs font-semibold shrink-0"
-          style="background: var(--accent); color: var(--accent-contrast); box-shadow: var(--shadow-card);"
-          aria-hidden="true"
-        >
-          MS
-        </span>
-        <span class="font-semibold tracking-tight text-[0.96rem]" style="font-family: var(--font-display); color: var(--ink);">
-          {profile.shortName}
-        </span>
-      </a>
-
-      <div class="desktop-breadcrumb hidden lg:flex items-center gap-2 text-sm">
-        <span style="color: var(--ink-subtle);">{profile.shortName}</span>
-        <span aria-hidden="true" style="color: var(--border-strong);">/</span>
-        <span class="font-semibold" style="color: var(--ink);">{currentSectionLabel}</span>
-      </div>
-    </div>
-
-    <div class="header-actions">
-      <button
-        type="button"
-        data-open-palette
-        class="search-trigger tap-target inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-mono cursor-pointer"
-        style="background-color: var(--surface); border-color: var(--border); color: var(--ink-muted);"
-        aria-label="Open quick search (Ctrl+K)"
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
-        <span class="hidden sm:inline">Search</span>
-        <kbd class="hidden sm:inline px-1.5 py-0.5 rounded text-[0.65rem]" style="background-color: var(--accent-soft); color: var(--ink-muted);">Ctrl K</kbd>
-      </button>
-
-      <nav class="site-nav lg:hidden" aria-label="Mobile">
-        <button
-          class="menu-button tap-target"
-          type="button"
-          popovertarget="site-menu"
-          popovertargetaction="toggle"
-          aria-controls="site-menu"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="6" x2="20" y2="6" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="18" x2="20" y2="18" />
-          </svg>
-          <span>Menu</span>
-        </button>
-
-        <ul id="site-menu" class="site-menu" popover="auto">
-          {navItems.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <button
-        type="button"
-        id="theme-toggle"
-        data-theme-toggle
-        class="theme-toggle tap-target lg:hidden"
-      >
-        <span class="icon-to-dark items-center justify-center">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-          </svg>
-          <span class="visually-hidden">Switch to dark theme</span>
-        </span>
-        <span class="icon-to-light items-center justify-center">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-          <span class="visually-hidden">Switch to light theme</span>
-        </span>
-      </button>
-
-      <a
-        href="/Mohammed_Ali_Sadek_CV.pdf"
-        download
-        class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold no-underline border tap-target transition-colors hover:border-[var(--border-strong)]"
-        style="background-color: var(--surface); border-color: var(--border); color: var(--ink);"
-      >
-        <span>CV PDF</span>
-        <span aria-hidden="true">&darr;</span>
-      </a>
-    </div>
   </div>
 </header>
 
-<script>
-  // Conditionally load Popover polyfill only when native support is missing
-  if (typeof HTMLElement !== 'undefined' && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
-    import('@oddbird/popover-polyfill');
+<style>
+  .site-header, nav, .tools, a, button { display: flex; align-items: center; }
+  .site-header { min-height: 5.75rem; gap: 2rem; border-bottom: 1px solid var(--border); }
+  .signature { width: 5rem; margin-right: auto; padding-top: .4rem; }
+  nav { gap: clamp(1rem, 3vw, 2.25rem); font-size: .96rem; font-weight: 500; }
+  nav a { color: var(--ink-muted); min-height: 44px; position: relative; }
+  nav a[aria-current] { color: var(--ink); }
+  nav a[aria-current]::after {
+    content: ''; position: absolute; inset: auto 0 3px; height: 2px;
+    background: var(--red); border-radius: 100%;
+    transform: rotate(-3deg);
   }
+  .tools { gap: .25rem; margin-right: -.55rem; }
+  .tools::before { content: ''; height: 1.15rem; border-left: 1px solid var(--border-strong); margin-right: 1rem; }
+  button { width: 2.4rem; height: 44px; justify-content: center; }
+  a:hover, button:hover { color: var(--secondary); }
+  @media (max-width: 38rem) {
+    .site-header { min-height: 4.5rem; gap: .5rem; }
+    .signature { width: 3.25rem; }
+    .tools::before { display: none; }
+    .tools { gap: 0; margin-right: -.35rem; }
+    button { width: 2rem; }
+    nav { font-size: .86rem; gap: clamp(.65rem, 3.5vw, 1rem); }
+  }
+  @media (max-width: 23rem) {
+    nav a:first-child { display: none; }
+  }
+</style>
 
-  // Two-state color-scheme toggle wired to both mobile header & desktop rail buttons
-  const metaScheme = document.querySelector('meta[name="color-scheme"]');
-  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-  const getStoredScheme = (): 'light' | 'dark' | null => {
+<script>
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!;
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const dark = meta.content === 'dark' || (meta.content !== 'light' && systemDark.matches);
+    const next = dark ? 'light' : 'dark';
+    const useSystem = (next === 'dark') === systemDark.matches;
+    meta.content = useSystem ? 'light dark' : next;
     try {
-      const val = localStorage.getItem('color-scheme');
-      return val === 'light' || val === 'dark' ? val : null;
-    } catch {
-      return null;
-    }
-  };
-
-  const applyScheme = (stored: 'light' | 'dark' | null) => {
-    if (!metaScheme) return;
-    metaScheme.setAttribute('content', stored ?? 'light dark');
-  };
-
-  const toggleScheme = () => {
-    const systemPref: 'light' | 'dark' = darkQuery.matches ? 'dark' : 'light';
-    const currentRendered = getStoredScheme() ?? systemPref;
-    const target: 'light' | 'dark' = currentRendered === 'dark' ? 'light' : 'dark';
-
-    try {
-      if (target === systemPref) {
-        localStorage.removeItem('color-scheme');
-        applyScheme(null);
-      } else {
-        localStorage.setItem('color-scheme', target);
-        applyScheme(target);
-      }
-    } catch {
-      applyScheme(target);
-    }
-  };
-
-  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-    btn.addEventListener('click', toggleScheme);
+      if (useSystem) localStorage.removeItem('color-scheme');
+      else localStorage.setItem('color-scheme', next);
+    } catch { /* The selected theme still works for this page. */ }
   });
 
-  window.addEventListener('storage', (event) => {
-    if (event.key === 'color-scheme') {
-      applyScheme(getStoredScheme());
-    }
-  });
-
-  // Floating sidebar pin toggle
-  const desktopRail = document.getElementById('desktop-rail');
-  const pinBtn = document.querySelector<HTMLButtonElement>('[data-rail-pin]');
-  pinBtn?.addEventListener('click', () => {
-    if (!desktopRail) return;
-    const expanded = desktopRail.getAttribute('data-expanded') === 'true';
-    const next = !expanded;
-    desktopRail.setAttribute('data-expanded', String(next));
-    pinBtn.setAttribute('aria-expanded', String(next));
-    pinBtn.setAttribute('aria-label', next ? 'Collapse sidebar' : 'Pin sidebar expanded');
-  });
-
-  // Sync Koi Motion sidebar toggle button with persisted / live state
-  const koiBtn = document.querySelector<HTMLButtonElement>('[data-koi-toggle]');
-  const koiLabel = document.querySelector<HTMLElement>('[data-koi-label]');
-  const syncKoiButton = (paused: boolean) => {
-    if (!koiBtn) return;
-    koiBtn.setAttribute('aria-pressed', String(paused));
-    if (koiLabel) koiLabel.textContent = paused ? 'Resume Koi' : 'Pause Koi';
-  };
-
-  try {
-    const initialPaused =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      localStorage.getItem('koi-paused') === '1';
-    syncKoiButton(initialPaused);
-  } catch {}
-
-  koiBtn?.addEventListener('click', () => {
-    window.dispatchEvent(new CustomEvent('toggle-koi-motion'));
-  });
-
-  window.addEventListener('koi-motion-state', (e) => {
-    const detail = (e as CustomEvent<{ paused?: boolean }>).detail;
-    if (typeof detail?.paused === 'boolean') {
-      syncKoiButton(detail.paused);
+  window.addEventListener('storage', ({ key, newValue }) => {
+    if (key === 'color-scheme') {
+      meta.content = newValue === 'light' || newValue === 'dark' ? newValue : 'light dark';
     }
   });
 </script>

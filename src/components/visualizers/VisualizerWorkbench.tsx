@@ -6,11 +6,11 @@ import HammingEccVisualizer from './HammingEccVisualizer';
 import WedgeInterferometerVisualizer from './WedgeInterferometerVisualizer';
 
 const LABS = [
-  { id: 'manar-wifi', num: '01', label: 'MANAR Lite Wi-Fi', tag: 'AI + Wireless' },
-  { id: 'oran-arbiter', num: '02', label: 'O-RAN LP vs. QP', tag: 'Open RAN' },
-  { id: 'qam-constellation', num: '03', label: '16-QAM SDR', tag: 'Wireless PHY' },
-  { id: 'hamming-ecc', num: '04', label: 'Hamming (7,4)', tag: 'Coding' },
-  { id: 'wedge-interferometer', num: '05', label: 'Wedge Optics', tag: 'Photonics' },
+  { id: 'manar-wifi', label: 'MANAR Lite Wi-Fi' },
+  { id: 'oran-arbiter', label: 'O-RAN LP vs. QP' },
+  { id: 'qam-constellation', label: '16-QAM SDR' },
+  { id: 'hamming-ecc', label: 'Hamming (7,4)' },
+  { id: 'wedge-interferometer', label: 'Wedge Optics' },
 ] as const;
 
 type LabId = (typeof LABS)[number]['id'];
@@ -46,12 +46,11 @@ export default function VisualizerWorkbench() {
 
   return (
     <div className="space-y-6">
-      {/* Frosted Instrument Switcher Bar */}
-      <div className="prism-card p-3 sm:p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
           aria-label="Select interactive engineering visualizer"
-          className="flex flex-wrap gap-1.5"
+          className="flex flex-wrap gap-x-5 gap-y-1"
         >
           {LABS.map((lab) => {
             const isSelected = !showAll && active === lab.id;
@@ -63,25 +62,13 @@ export default function VisualizerWorkbench() {
                 aria-selected={isSelected}
                 aria-controls={`panel-${lab.id}`}
                 onClick={() => selectLab(lab.id)}
-                className="tap-target inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs sm:text-sm font-medium cursor-pointer transition-all"
+                className="tap-target border-b-2 text-sm font-medium"
                 style={{
-                  backgroundColor: isSelected ? 'var(--accent)' : 'var(--surface-solid)',
-                  color: isSelected ? 'var(--accent-contrast)' : 'var(--ink-muted)',
-                  borderColor: isSelected ? 'var(--accent)' : 'var(--border)',
+                  color: isSelected ? 'var(--ink)' : 'var(--ink-muted)',
+                  borderColor: isSelected ? 'var(--red)' : 'transparent',
                 }}
               >
-                <span
-                  className="text-[0.68rem] font-mono px-1.5 py-0.5 rounded-full"
-                  style={{
-                    backgroundColor: isSelected
-                      ? 'color-mix(in oklab, var(--accent-contrast) 18%, transparent)'
-                      : 'var(--accent-soft)',
-                    color: isSelected ? 'var(--accent-contrast)' : 'var(--ink-muted)',
-                  }}
-                >
-                  {lab.num}
-                </span>
-                <span>{lab.label}</span>
+                {lab.label}
               </button>
             );
           })}
@@ -91,14 +78,14 @@ export default function VisualizerWorkbench() {
           type="button"
           onClick={() => setShowAll((v) => !v)}
           aria-pressed={showAll}
-          className="tap-target px-3.5 py-2 rounded-full border text-xs font-mono font-semibold cursor-pointer self-start lg:self-auto shrink-0"
+          className="tap-target px-3.5 py-2 rounded border text-sm font-medium cursor-pointer self-start lg:self-auto shrink-0"
           style={{
             backgroundColor: showAll ? 'var(--secondary-soft)' : 'var(--surface-solid)',
             borderColor: showAll ? 'var(--secondary)' : 'var(--border)',
             color: showAll ? 'var(--secondary)' : 'var(--ink-muted)',
           }}
         >
-          {showAll ? 'Showing All 5' : 'Stack All 5'}
+          {showAll ? 'Show one lab' : 'Show all labs'}
         </button>
       </div>
 

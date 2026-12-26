@@ -130,7 +130,10 @@ export default function CommandPalette({ items, email }: Props) {
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dialogRef.current?.close();
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
     } else if (e.key === 'ArrowUp') {
@@ -152,9 +155,9 @@ export default function CommandPalette({ items, email }: Props) {
     >
       <div className="p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h1 id="palette-heading" className="text-xs font-mono uppercase tracking-wider font-semibold" style={{ color: 'var(--ink-subtle)' }}>
+          <h2 id="palette-heading" className="text-xs font-mono uppercase tracking-wider font-semibold" style={{ color: 'var(--ink-subtle)' }}>
             Quick Navigation &amp; Search
-          </h1>
+          </h2>
           <form method="dialog">
             <button
               type="submit"

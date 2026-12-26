@@ -22,14 +22,13 @@ export default function CopyEmailButton({ email, compact = false }: Props) {
     <button
       type="button"
       onClick={handleCopy}
-      className={`tap-target inline-flex items-center gap-1.5 rounded-full border font-semibold cursor-pointer transition-all hover:-translate-y-0.5 ${
+      className={`tap-target inline-flex items-center gap-1.5 rounded border font-semibold cursor-pointer transition-all hover:-translate-y-0.5 ${
         compact ? 'px-3.5 py-1.5 text-xs font-mono' : 'px-4 py-2 text-sm'
       }`}
       style={{
         backgroundColor: copied ? 'var(--success-bg)' : 'var(--surface)',
         borderColor: copied ? 'var(--success-border)' : 'var(--border-strong)',
         color: copied ? 'var(--success-ink)' : 'var(--ink)',
-        backdropFilter: 'blur(12px)',
       }}
       aria-label={`Copy email address ${email}`}
     >

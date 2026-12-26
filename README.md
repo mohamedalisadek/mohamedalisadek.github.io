@@ -5,7 +5,7 @@ Personal portfolio hosted on GitHub Pages at [mohamedalisadek.github.io](https:/
 ## Stack
 - **Astro** + **TypeScript** — fast static generation with Content Collections (`src/content/projects/*.mdx`) and KaTeX math rendering
 - **React Islands** — interactive client-side engineering visualizers (`src/components/visualizers/`)
-- **Tailwind CSS v4** + **Swappable CSS Theme Layer** (`src/styles/theme.css`) — responsive PC / tablet / mobile layout with Light & Dark modes and a dedicated custom theme extension slot (`[data-theme-pack="..."]`)
+- **Tailwind CSS v4** with light and dark themes in `src/styles/theme.css` and locally hosted Newsreader and DM Sans fonts
 - **GitHub Actions** (`.github/workflows/deploy.yml`) — automatic build & deploy on push to `main`
 
 ## Local Development
@@ -17,7 +17,7 @@ npm run preview  # Serve built production site locally
 ```
 
 ## Updating Content
-- **Profile & CV:** edit `src/data/profile.ts`
-- **Add a Project:** drop a new `.mdx` file in `src/content/projects/`
-- **Add a Visualizer:** create a React component in `src/components/visualizers/` and mount it in `src/pages/visualizers/index.astro`
-- **Customize Theme:** update semantic CSS variables in `src/styles/theme.css`
+- Edit the homepage introduction, contact links and CV in `src/data/profile.ts`.
+- Add a project in `src/content/projects/`. Use `shortTitle` and `preview` for the archive and `summary` for the case study.
+- Choose the homepage projects in the `selected` array in `src/pages/index.astro`. Each entry uses the MDX filename without the extension. Add its corresponding drawing to `src/components/ProjectSketch.astro`.
+- Add interactive labs in `src/components/visualizers/` and register them in `VisualizerWorkbench.tsx` and the search entries in `src/layouts/BaseLayout.astro`.

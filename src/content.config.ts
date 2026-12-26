@@ -7,6 +7,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     shortTitle: z.string().optional(),
+    preview: z.string().optional(),
     summary: z.string(),
     category: z.enum([
       'Wireless & AI',

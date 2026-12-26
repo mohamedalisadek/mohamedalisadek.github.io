@@ -18,7 +18,7 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
   description="Curriculum Vitae of Mohammed Ali Sadek — Research, Internships, Education, Technical Skills, and direct PDF download."
 >
   <section class="site-container pt-6 sm:pt-10">
-    <div class="prism-card p-6 sm:p-9 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
       <div class="space-y-2 max-w-2xl">
         <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
           Curriculum Vitae
@@ -38,22 +38,21 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
           <span>Download CV (PDF) &darr;</span>
         </a>
         <CopyEmailButton client:load email={profile.email} />
-        <button type="button" id="print-cv-btn" class="pill-btn-glass tap-target text-xs font-mono">
+        <button type="button" id="print-cv-btn" class="pill-btn-glass tap-target">
           Print
         </button>
       </div>
     </div>
   </section>
 
-  <div class="site-container py-10 space-y-10 max-w-4xl">
-    <!-- Concise Research & Publications Record (details stay in Case Studies to avoid redundancy) -->
-    <section class="space-y-4 reveal-on-scroll">
-      <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
+  <div class="site-container py-10 space-y-10">
+    <section class="space-y-4">
+      <h2 class="text-section pb-2 border-b" style="border-color: var(--border);">
         Research &amp; Senior Design
       </h2>
-      <div class="space-y-3">
+      <div class="space-y-5">
         {profile.research.map((item) => (
-          <div class="card-surface p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="py-2 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-base font-bold">
@@ -79,14 +78,13 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
       </div>
     </section>
 
-    <!-- Industry & Lab Experience (lives ONLY here) -->
-    <section class="space-y-4 reveal-on-scroll">
-      <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
+    <section class="space-y-4">
+      <h2 class="text-section pb-2 border-b" style="border-color: var(--border);">
         Internships &amp; Experience
       </h2>
       <div class="space-y-3.5">
         {profile.experience.map((exp) => (
-          <div class="card-surface p-5 sm:p-6 space-y-1.5">
+          <div class="py-2 space-y-1.5">
             <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
               <h3 class="text-base font-bold">{exp.role}</h3>
               <span class="count-pill self-start sm:self-auto">{exp.period}</span>
@@ -101,66 +99,45 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
       </div>
     </section>
 
-    <!-- Education -->
-    <section class="space-y-4 reveal-on-scroll">
-      <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
+    <section class="space-y-4">
+      <h2 class="text-section pb-2 border-b" style="border-color: var(--border);">
         Education
       </h2>
-      <div class="card-surface p-5 sm:p-6 space-y-3">
+      <div class="py-2 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
           <h3 class="text-base sm:text-lg font-bold">{profile.education.institution}</h3>
           <span class="count-pill self-start sm:self-auto">{profile.education.period}</span>
         </div>
         <p class="text-sm font-medium" style="color: var(--ink-muted);">{profile.education.degree}</p>
-        <ul class="flex flex-wrap gap-1.5 pt-1" role="list">
-          {profile.education.coursework.map((course) => (
-            <li
-              class="text-xs px-2.5 py-1 rounded-full border"
-              style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--ink-muted);"
-            >
-              {course}
-            </li>
-          ))}
-        </ul>
+        <p class="text-sm leading-7" style="color: var(--ink-muted);">{profile.education.coursework.join(' · ')}</p>
       </div>
     </section>
 
-    <!-- Technical Skills -->
-    <section class="space-y-4 reveal-on-scroll">
-      <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
+    <section class="space-y-4">
+      <h2 class="text-section pb-2 border-b" style="border-color: var(--border);">
         Technical Skills
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {profile.skills.map((group) => (
-          <div class="card-surface p-5 space-y-3">
+          <div class="py-2 space-y-3">
             <h3 class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--secondary);">
               {group.category}
             </h3>
-            <ul class="flex flex-wrap gap-1.5" role="list">
-              {group.items.map((skill) => (
-                <li
-                  class="text-xs font-mono px-2.5 py-1 rounded-full border"
-                  style="background-color: var(--surface-solid); border-color: var(--border); color: var(--ink);"
-                >
-                  {skill}
-                </li>
-              ))}
-            </ul>
+            <p class="text-sm leading-7" style="color: var(--ink-muted);">{group.items.join(' · ')}</p>
           </div>
         ))}
       </div>
     </section>
 
-    <!-- Certifications, Leadership & Languages -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-5 reveal-on-scroll">
-      <div class="card-surface p-5 sm:p-6 space-y-3">
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="py-2 space-y-3">
         <h2 class="text-base font-bold">Certifications</h2>
         <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--ink-muted);">
           {profile.certifications.map((cert) => <li>{cert}</li>)}
         </ul>
       </div>
 
-      <div class="card-surface p-5 sm:p-6 space-y-4">
+      <div class="py-2 space-y-4">
         <div class="space-y-2">
           <h2 class="text-base font-bold">Leadership &amp; Activities</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--ink-muted);">

@@ -1,4 +1,5 @@
 ---
+import 'katex/dist/katex.min.css';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CopyBibtexButton from '../../components/CopyBibtexButton';
@@ -28,7 +29,7 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
 >
   <article>
     <header class="site-container pt-6 sm:pt-10">
-      <div class="prism-card p-6 sm:p-9 space-y-6">
+      <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <nav aria-label="Breadcrumb">
             <a href="/projects" class="no-underline hover:underline underline-offset-4 tap-target inline-flex items-center gap-1" style="color: var(--secondary);">
@@ -41,25 +42,25 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
 
         <div class="space-y-4 max-w-4xl">
           <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span class="px-2.5 py-1 rounded-full font-medium" style="background-color: var(--secondary-soft); color: var(--secondary);">
+            <span class="font-medium" style="color: var(--secondary);">
               {data.category}
             </span>
             <span class="count-pill">{data.status} · {data.date}</span>
             {isPrivate && (
               <span
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-semibold"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border font-semibold"
                 style="background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);"
               >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <rect x="3" y="11" width="18" height="11" rx="2" />
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
-                Private Repository · Snapshot
+                Private repository
               </span>
             )}
           </div>
 
-          <h1 class="text-hero">{data.title}</h1>
+          <h1 class="text-hero">{data.shortTitle ?? data.title}</h1>
           <p class="text-lead" style="color: var(--ink-muted);">{data.summary}</p>
 
           {(data.role || data.advisor) && (
@@ -70,24 +71,9 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
           )}
 
           <div class="flex flex-wrap gap-2.5 pt-2">
-            {data.repoUrl && (
-              <a
-                href={data.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class={
-                  isPrivate
-                    ? 'tap-target inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold no-underline border transition-transform hover:-translate-y-0.5'
-                    : 'pill-btn-primary tap-target'
-                }
-                style={
-                  isPrivate
-                    ? 'background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);'
-                    : undefined
-                }
-              >
-                <span>{isPrivate ? 'GitHub Repository (Private)' : 'View on GitHub'}</span>
-                <span aria-hidden="true">&#8599;</span>
+            {data.repoUrl && !isPrivate && (
+              <a href={data.repoUrl} target="_blank" rel="noopener noreferrer" class="pill-btn-primary tap-target">
+                View on GitHub <span aria-hidden="true">&#8599;</span>
               </a>
             )}
             {data.reportUrl && (
@@ -115,19 +101,19 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
             {data.liveVisualizerSlug && (
               <a
                 href={`/visualizers#${data.liveVisualizerSlug}`}
-                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold no-underline border transition-transform hover:-translate-y-0.5"
+                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-semibold no-underline border transition-transform hover:-translate-y-0.5"
                 style="background-color: var(--secondary-soft); color: var(--secondary); border-color: var(--border);"
               >
-                <span>Interactive Visualizer &rarr;</span>
+                <span>Try demo &rarr;</span>
               </a>
             )}
           </div>
         </div>
 
         {data.metrics.length > 0 && (
-          <dl class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
             {data.metrics.map((metric) => (
-              <div class="card-surface p-4">
+              <div class="border-t border-[var(--border)] pt-4">
                 <dt class="text-[0.68rem] font-mono uppercase tracking-wider" style="color: var(--ink-subtle);">
                   {metric.label}
                 </dt>
@@ -156,22 +142,13 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
             <h2 class="text-xs font-mono uppercase tracking-widest" style="color: var(--ink-subtle);">
               Stack &amp; Methods
             </h2>
-            <ul class="flex flex-wrap gap-2" role="list">
-              {data.tags.map((tag) => (
-                <li
-                  class="text-xs font-mono px-2.5 py-1 rounded-md border"
-                  style="background-color: var(--surface); color: var(--ink-muted); border-color: var(--border);"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
+            <p class="text-sm" style="color: var(--ink-muted);">{data.tags.join(' · ')}</p>
           </div>
         </div>
 
         {tocHeadings.length > 1 && (
           <aside class="hidden lg:block lg:col-span-4 sticky top-24">
-            <nav aria-label="On this page" class="card-surface p-5 space-y-3">
+            <nav aria-label="On this page" class="border-l border-[var(--border)] pl-5 space-y-3">
               <p class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--ink-subtle);">
                 On This Page
               </p>
