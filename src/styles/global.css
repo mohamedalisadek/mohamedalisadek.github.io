@@ -327,7 +327,7 @@ dialog.command-dialog::backdrop {
 }
 
 @media print {
-  .site-header, footer, #print-cv-btn, button, [download] {
+  .site-header, footer, #print-cv-btn, button, [download], .no-print {
     display: none !important;
   }
   :root {

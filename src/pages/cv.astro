@@ -85,19 +85,19 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
       <h2 class="text-section pb-2 border-b" style="border-color: var(--border);">
         Internships &amp; Experience
       </h2>
-      <div class="space-y-3.5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         {profile.experience.map((exp) => (
-          <div class="py-2 space-y-1.5">
-            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-              <h3 class="text-base font-bold">{exp.role}</h3>
-              <span class="count-pill self-start sm:self-auto">{exp.period}</span>
+          <article class="card-surface p-5 space-y-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <span class="count-pill">{exp.period}</span>
+              <span class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.context}</span>
             </div>
+            <h3 class="text-base font-bold leading-snug">{exp.role}</h3>
             <p class="text-sm font-medium" style="color: var(--secondary);">{exp.organization}</p>
-            <p class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.context}</p>
             <ul class="list-disc pl-5 space-y-1 text-sm pt-1" style="color: var(--ink-muted);">
               {exp.bullets.map((b) => <li>{b}</li>)}
             </ul>
-          </div>
+          </article>
         ))}
       </div>
     </section>
@@ -106,14 +106,24 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
       <h2 class="text-section pb-2 border-b" style="border-color: var(--border);">
         Education
       </h2>
-      <div class="py-2 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-          <h3 class="text-base sm:text-lg font-bold">{profile.education.institution}</h3>
-          <span class="count-pill self-start sm:self-auto">{profile.education.period}</span>
+      <article class="card-surface overflow-hidden">
+        <img
+          src="/images/zewail-city-campus.webp"
+          alt="Zewail City of Science and Technology campus"
+          class="no-print w-full object-cover border-b"
+          style="aspect-ratio: 3.4 / 1; object-position: center 42%; border-color: var(--border);"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="p-5 sm:p-6 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+            <h3 class="text-base sm:text-lg font-bold">{profile.education.institution}</h3>
+            <span class="count-pill self-start sm:self-auto">{profile.education.period}</span>
+          </div>
+          <p class="text-sm font-medium" style="color: var(--ink-muted);">{profile.education.degree}</p>
+          <p class="text-sm leading-7" style="color: var(--ink-muted);">{profile.education.coursework.join(' · ')}</p>
         </div>
-        <p class="text-sm font-medium" style="color: var(--ink-muted);">{profile.education.degree}</p>
-        <p class="text-sm leading-7" style="color: var(--ink-muted);">{profile.education.coursework.join(' · ')}</p>
-      </div>
+      </article>
     </section>
 
     <section class="space-y-4">

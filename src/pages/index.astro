@@ -24,9 +24,12 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
           {profile.location}
           <time id="cairo-time"></time>
         </p>
+        <p class="affiliation">
+          Communication &amp; Information Engineering · {profile.education.institution.replace(', Egypt', '')}
+        </p>
         <h1 id="name">{profile.name}<span aria-hidden="true">.</span></h1>
         <p class="bio">{profile.intro}</p>
-        <p class="bio">I also work on reverse engineering and embedded vision. <a href="/cv">Experience &amp; research <span aria-hidden="true">↗</span></a></p>
+        <p class="bio">My work prioritizes wireless communications first, then optics and photonics, and embedded edge AI — from ray-traced indoor Wi-Fi and photonic surrogates to baseband SDRs. <a href="/cv">Full CV &amp; publications <span aria-hidden="true">↗</span></a></p>
         <div class="contact">
           <a href={`mailto:${profile.email}`}>
             <Mail size={18} strokeWidth={1.7} aria-hidden="true" /> Email
@@ -84,6 +87,47 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
       </nav>
     </section>
 
+    <section class="additional" aria-labelledby="edu-exp">
+      <div class="section-heading">
+        <h2 class="text-section" id="edu-exp">Education &amp; experience</h2>
+        <a href="/cv">Full CV <ArrowRight size={17} strokeWidth={1.7} aria-hidden="true" /></a>
+      </div>
+
+      <article class="card-surface edu-card">
+        <img
+          src="/images/zewail-city-campus.webp"
+          alt="Zewail City of Science and Technology campus"
+          class="edu-banner"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="edu-body">
+          <div class="edu-head">
+            <h3>{profile.education.institution}</h3>
+            <span class="count-pill">{profile.education.period}</span>
+          </div>
+          <p class="edu-degree">{profile.education.degree}</p>
+          <p class="edu-courses">
+            Core coursework: {profile.education.coursework.slice(0, 7).join(' · ')}
+          </p>
+        </div>
+      </article>
+
+      <div class="exp-grid">
+        {profile.experience.map((exp) => (
+          <article class="card-surface exp-card">
+            <div class="exp-head">
+              <span class="count-pill">{exp.period}</span>
+              <span class="exp-ctx">{exp.context}</span>
+            </div>
+            <h3>{exp.role}</h3>
+            <p class="exp-org">{exp.organization}</p>
+            <p class="exp-desc">{exp.bullets[0]}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
     <section class="additional" aria-labelledby="more">
       <div class="section-heading">
         <h2 class="text-section" id="more">More projects</h2>
@@ -128,12 +172,17 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
     font: .88rem var(--font-mono);
     color: var(--ink-muted);
   }
+  .affiliation {
+    margin-top: .55rem;
+    font: .84rem var(--font-mono);
+    color: var(--secondary);
+  }
   time:not(:empty)::before { content: '/'; color: var(--border-strong); margin-right: .55rem; }
   h1 {
     font: 445 clamp(2.2rem, 5.22vw, 3.92rem)/1.08 var(--font-display);
     letter-spacing: -.043em;
     word-spacing: .075em;
-    margin: 1.6rem 0 1rem;
+    margin: .9rem 0 1rem;
   }
   h1 span { color: var(--red); }
   .bio {
@@ -169,6 +218,32 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
   .actions, .labs { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.65rem; }
   .actions a, .labs a { font-weight: 525; font-size: .93rem; padding-top: .55rem; }
   .additional { margin-top: 3.75rem; }
+  .edu-card { overflow: hidden; margin-top: .5rem; }
+  .edu-banner {
+    width: 100%;
+    aspect-ratio: 3.4 / 1;
+    object-fit: cover;
+    object-position: center 42%;
+    border-bottom: 1px solid var(--border);
+    display: block;
+  }
+  .edu-body { padding: 1.25rem 1.4rem; }
+  .edu-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
+  .edu-head h3 { font-size: 1.18rem; font-weight: 570; }
+  .edu-degree { margin-top: .25rem; font-weight: 525; color: var(--ink); font-size: .96rem; }
+  .edu-courses { margin-top: .45rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.55; }
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .exp-card { padding: 1.15rem 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+  .exp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .75rem; }
+  .exp-ctx { font: .76rem var(--font-mono); color: var(--ink-subtle); }
+  .exp-card h3 { font-size: 1.04rem; font-weight: 570; line-height: 1.35; margin-top: .1rem; }
+  .exp-org { font-size: .88rem; font-weight: 525; color: var(--secondary); }
+  .exp-desc { font-size: .91rem; line-height: 1.55; color: var(--ink-muted); margin-top: .15rem; }
   .labs { margin-top: .9rem; border-top: 1px solid var(--border); padding-top: .7rem; justify-content: space-between; }
   .labs span { color: var(--red); margin-left: .2rem; }
   .entry { grid-template-columns: 31% 1fr auto; gap: 2rem; padding-block: 1.3rem; }
@@ -182,7 +257,10 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
   }
   @media (max-width: 45rem) {
     .intro { display: flex; flex-direction: column; align-items: start; margin-block: 2.4rem 3.2rem; gap: .8rem; }
-    h1 { font-size: 9vw; margin: 1.35rem 0 .8rem; }
+    h1 { font-size: 9vw; margin: .85rem 0 .8rem; }
+    .edu-banner { aspect-ratio: 2.3 / 1; }
+    .edu-body { padding: 1rem 1.1rem; }
+    .exp-grid { grid-template-columns: 1fr; }
     .contact { gap: 0 4vw; margin-top: .9rem; }
     .contact a, .section-heading a { font-size: .86rem; gap: .3rem; }
     .section-heading a { white-space: nowrap; }
