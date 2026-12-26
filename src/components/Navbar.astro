@@ -4,39 +4,182 @@ import { profile } from '../data/profile';
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const navItems = [
-  { href: '/', label: 'Home' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/visualizers', label: 'Visualizers' },
-  { href: '/cv', label: 'CV & Research' },
-];
+  { href: '/', label: 'Home', short: 'Home', icon: 'home' },
+  { href: '/projects', label: 'Projects', short: 'Projects', icon: 'projects' },
+  { href: '/visualizers', label: 'Visualizers', short: 'Lab', icon: 'lab' },
+  { href: '/cv', label: 'CV & Research', short: 'CV', icon: 'cv' },
+] as const;
 
 function isCurrent(href: string) {
   if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+const currentSectionLabel =
+  pathname === '/'
+    ? 'Overview'
+    : pathname.startsWith('/projects/')
+      ? 'Case Study'
+      : pathname.startsWith('/projects')
+        ? 'Projects'
+        : pathname.startsWith('/visualizers')
+          ? 'Visualizers Lab'
+          : pathname.startsWith('/cv')
+            ? 'CV & Research'
+            : 'Portfolio';
 ---
 
+<!-- Desktop Slim Frosted Left Icon Rail (mirrors architectural reference UI) -->
+<aside class="desktop-rail" aria-label="Workspace sidebar">
+  <a
+    href="/"
+    class="rail-brand tap-target"
+    aria-label={`${profile.name} — Home`}
+    title={profile.name}
+  >
+    MS
+  </a>
+
+  <nav class="rail-nav" aria-label="Primary">
+    <ul class="rail-list" role="list">
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+            aria-label={item.label}
+            title={item.label}
+            class="rail-btn tap-target"
+          >
+            {item.icon === 'home' && (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9.5V20h14V9.5" />
+              </svg>
+            )}
+            {item.icon === 'projects' && (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            )}
+            {item.icon === 'lab' && (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12h4l3-8 6 16 3-8h4" />
+              </svg>
+            )}
+            {item.icon === 'cv' && (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="rail-footer">
+    <button
+      type="button"
+      data-open-palette
+      class="rail-btn tap-target"
+      aria-label="Quick search (Ctrl+K)"
+      title="Search (Ctrl+K)"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      data-theme-toggle
+      class="theme-toggle rail-btn tap-target"
+      title="Switch color scheme"
+    >
+      <span class="icon-to-dark items-center justify-center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <span class="visually-hidden">Switch to dark theme</span>
+      </span>
+      <span class="icon-to-light items-center justify-center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <span class="visually-hidden">Switch to light theme</span>
+      </span>
+    </button>
+
+    <a
+      href={profile.github}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="rail-btn tap-target"
+      aria-label="GitHub profile"
+      title="GitHub"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+        <path d="M9 18c-4.51 2-5-2-7-2" />
+      </svg>
+    </a>
+  </div>
+</aside>
+
+<!-- Responsive Top Bar (slim context/search bar on desktop, full responsive navbar on mobile/tablet) -->
 <header class="site-header" id="site-header">
   <div class="site-container header-inner" id="header-inner">
-    <a
-      href="/"
-      class="inline-flex items-center gap-2.5 no-underline group tap-target"
-      aria-label={`${profile.name} — Home`}
-    >
-      <span
-        class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-mono text-xs font-semibold shrink-0"
-        style="background: var(--accent); color: var(--accent-contrast); box-shadow: var(--shadow-card);"
-        aria-hidden="true"
+    <div class="flex items-center gap-3 min-w-0">
+      <a
+        href="/"
+        class="mobile-brand inline-flex items-center gap-2.5 no-underline tap-target"
+        aria-label={`${profile.name} — Home`}
       >
-        MS
-      </span>
-      <span class="font-semibold tracking-tight text-[0.98rem]" style="font-family: var(--font-display); color: var(--ink);">
-        {profile.shortName}
-      </span>
-    </a>
+        <span
+          class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-mono text-xs font-semibold shrink-0"
+          style="background: var(--accent); color: var(--accent-contrast); box-shadow: var(--shadow-card);"
+          aria-hidden="true"
+        >
+          MS
+        </span>
+        <span class="font-semibold tracking-tight text-[0.96rem]" style="font-family: var(--font-display); color: var(--ink);">
+          {profile.shortName}
+        </span>
+      </a>
+
+      <div class="desktop-breadcrumb hidden lg:flex items-center gap-2 text-sm">
+        <span style="color: var(--ink-subtle);">{profile.shortName}</span>
+        <span aria-hidden="true" style="color: var(--border-strong);">/</span>
+        <span class="font-semibold" style="color: var(--ink);">{currentSectionLabel}</span>
+      </div>
+    </div>
 
     <div class="header-actions">
-      <nav class="site-nav" aria-label="Primary">
+      <button
+        type="button"
+        data-open-palette
+        class="search-trigger tap-target inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-mono cursor-pointer"
+        style="background-color: var(--surface); border-color: var(--border); color: var(--ink-muted);"
+        aria-label="Open quick search (Ctrl+K)"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <span class="hidden sm:inline">Search</span>
+        <kbd class="hidden sm:inline px-1.5 py-0.5 rounded text-[0.65rem]" style="background-color: var(--accent-soft); color: var(--ink-muted);">Ctrl K</kbd>
+      </button>
+
+      <nav class="site-nav lg:hidden" aria-label="Mobile">
         <button
           class="menu-button tap-target"
           type="button"
@@ -69,7 +212,8 @@ function isCurrent(href: string) {
       <button
         type="button"
         id="theme-toggle"
-        class="theme-toggle tap-target"
+        data-theme-toggle
+        class="theme-toggle tap-target lg:hidden"
       >
         <span class="icon-to-dark items-center justify-center">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -85,6 +229,16 @@ function isCurrent(href: string) {
           <span class="visually-hidden">Switch to light theme</span>
         </span>
       </button>
+
+      <a
+        href="/Mohammed_Ali_Sadek_CV.pdf"
+        download
+        class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold no-underline border tap-target"
+        style="background-color: var(--surface); border-color: var(--border); color: var(--ink);"
+      >
+        <span>CV PDF</span>
+        <span aria-hidden="true">&darr;</span>
+      </a>
     </div>
   </div>
 </header>
@@ -95,56 +249,7 @@ function isCurrent(href: string) {
     import('@oddbird/popover-polyfill');
   }
 
-  // Responsive single-tree navbar: inline when row fits, native popover when narrow
-  const header = document.getElementById('site-header');
-  const inner = document.getElementById('header-inner');
-  const menu = document.getElementById('site-menu');
-
-  if (header && inner && menu) {
-    let lastCollapsedWidth = 0;
-
-    const updateLayout = () => {
-      const currentlyWide = header.classList.contains('is-wide');
-      const currentWidth = inner.clientWidth;
-
-      if (!currentlyWide && currentWidth <= lastCollapsedWidth) {
-        return;
-      }
-
-      const wasOpen = !currentlyWide && menu.matches(':popover-open');
-
-      header.classList.add('is-measuring');
-      header.classList.add('is-wide');
-      menu.removeAttribute('popover');
-
-      const fits = inner.scrollWidth <= inner.clientWidth + 1;
-
-      if (fits) {
-        lastCollapsedWidth = 0;
-      } else {
-        header.classList.remove('is-wide');
-        menu.setAttribute('popover', 'auto');
-        lastCollapsedWidth = currentWidth;
-        if (wasOpen && typeof menu.showPopover === 'function') {
-          try {
-            menu.showPopover();
-          } catch {}
-        }
-      }
-
-      requestAnimationFrame(() => {
-        header.classList.remove('is-measuring');
-      });
-    };
-
-    const ro = new ResizeObserver(() => updateLayout());
-    ro.observe(header);
-    ro.observe(menu);
-    updateLayout();
-  }
-
-  // Two-state color-scheme toggle (system default + explicit override, synced across tabs)
-  const themeBtn = document.getElementById('theme-toggle');
+  // Two-state color-scheme toggle wired to both mobile header & desktop rail buttons
   const metaScheme = document.querySelector('meta[name="color-scheme"]');
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -162,7 +267,7 @@ function isCurrent(href: string) {
     metaScheme.setAttribute('content', stored ?? 'light dark');
   };
 
-  themeBtn?.addEventListener('click', () => {
+  const toggleScheme = () => {
     const systemPref: 'light' | 'dark' = darkQuery.matches ? 'dark' : 'light';
     const currentRendered = getStoredScheme() ?? systemPref;
     const target: 'light' | 'dark' = currentRendered === 'dark' ? 'light' : 'dark';
@@ -178,6 +283,10 @@ function isCurrent(href: string) {
     } catch {
       applyScheme(target);
     }
+  };
+
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', toggleScheme);
   });
 
   window.addEventListener('storage', (event) => {

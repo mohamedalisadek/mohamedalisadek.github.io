@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyBibtexButton from '../../components/CopyBibtexButton';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -11,21 +12,28 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
 const { data } = project;
 const isPrivate = data.visibility === 'private';
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const wordCount = (project.body ?? '').split(/\s+/).filter(Boolean).length;
+const readMinutes = Math.max(1, Math.round(wordCount / 210));
 ---
 
 <BaseLayout title={data.shortTitle ?? data.title} description={data.summary} ogImage={data.coverImage}>
   <article>
-    <header class="site-container pt-8 sm:pt-12">
+    <header class="site-container pt-6 sm:pt-10">
       <div class="frosted-panel p-6 sm:p-9 space-y-6">
-        <nav aria-label="Breadcrumb" class="text-xs font-mono">
-          <a href="/projects" class="no-underline hover:underline underline-offset-4 tap-target inline-flex items-center gap-1" style="color: var(--secondary);">
-            <span aria-hidden="true">&larr;</span>
-            <span>All Projects</span>
-          </a>
-        </nav>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <nav aria-label="Breadcrumb">
+            <a href="/projects" class="no-underline hover:underline underline-offset-4 tap-target inline-flex items-center gap-1" style="color: var(--secondary);">
+              <span aria-hidden="true">&larr;</span>
+              <span>All Projects</span>
+            </a>
+          </nav>
+          <span class="count-pill">{readMinutes} min read</span>
+        </div>
 
         <div class="space-y-4 max-w-4xl">
           <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -74,6 +82,18 @@ const isPrivate = data.visibility === 'private';
                 <span aria-hidden="true">&#8599;</span>
               </a>
             )}
+            {data.reportUrl && (
+              <a
+                href={data.reportUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold no-underline border"
+                style="background-color: var(--surface); color: var(--ink); border-color: var(--border-strong);"
+              >
+                <span>{data.reportLabel ?? 'Technical Report (PDF)'}</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            )}
             {data.secondaryRepoUrl && (
               <a
                 href={data.secondaryRepoUrl}
@@ -92,7 +112,7 @@ const isPrivate = data.visibility === 'private';
                 class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold no-underline border"
                 style="background-color: var(--secondary-soft); color: var(--secondary); border-color: var(--border);"
               >
-                <span>Open Interactive Visualizer &rarr;</span>
+                <span>Interactive Visualizer &rarr;</span>
               </a>
             )}
           </div>
@@ -115,26 +135,85 @@ const isPrivate = data.visibility === 'private';
       </div>
     </header>
 
-    <div class="site-container py-10 sm:py-14">
-      <div class="max-w-3xl prose-engineering">
-        <Content />
-      </div>
+    <div class="site-container py-10 sm:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-8 min-w-0 space-y-10">
+          <div class="prose-engineering">
+            <Content />
+          </div>
 
-      <div class="max-w-3xl mt-12 pt-6 border-t space-y-3" style="border-color: var(--border);">
-        <h2 class="text-xs font-mono uppercase tracking-widest" style="color: var(--ink-subtle);">
-          Stack &amp; Methods
-        </h2>
-        <ul class="flex flex-wrap gap-2" role="list">
-          {data.tags.map((tag) => (
-            <li
-              class="text-xs font-mono px-2.5 py-1 rounded-md border"
-              style="background-color: var(--surface); color: var(--ink-muted); border-color: var(--border);"
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
+          {data.bibtex && (
+            <CopyBibtexButton client:visible bibtex={data.bibtex.trim()} />
+          )}
+
+          <div class="pt-6 border-t space-y-3" style="border-color: var(--border);">
+            <h2 class="text-xs font-mono uppercase tracking-widest" style="color: var(--ink-subtle);">
+              Stack &amp; Methods
+            </h2>
+            <ul class="flex flex-wrap gap-2" role="list">
+              {data.tags.map((tag) => (
+                <li
+                  class="text-xs font-mono px-2.5 py-1 rounded-md border"
+                  style="background-color: var(--surface); color: var(--ink-muted); border-color: var(--border);"
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {tocHeadings.length > 1 && (
+          <aside class="hidden lg:block lg:col-span-4 sticky top-24">
+            <nav aria-label="On this page" class="card-surface p-5 space-y-3">
+              <p class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--ink-subtle);">
+                On This Page
+              </p>
+              <ul class="space-y-1.5 text-sm" role="list" id="toc-list">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'pl-3' : ''}>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class="block py-1 text-xs sm:text-[0.84rem] no-underline hover:underline underline-offset-4 transition-colors"
+                      style="color: var(--ink-muted);"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )}
       </div>
     </div>
   </article>
+
+  <script>
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length > 0) {
+      const targets = links
+        .map((a) => document.getElementById(a.dataset.tocLink ?? ''))
+        .filter((el): el is HTMLElement => Boolean(el));
+
+      const setCurrent = (id: string) => {
+        for (const a of links) {
+          const active = a.dataset.tocLink === id;
+          a.style.color = active ? 'var(--ink)' : 'var(--ink-muted)';
+          a.style.fontWeight = active ? '700' : '400';
+        }
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.find((e) => e.isIntersecting);
+          if (visible?.target.id) setCurrent(visible.target.id);
+        },
+        { rootMargin: '-20% 0px -65% 0px' }
+      );
+
+      targets.forEach((t) => observer.observe(t));
+    }
+  </script>
 </BaseLayout>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getCanvasPalette } from '../../lib/canvasTheme';
 
 const D_UM = 4220;
 const SLOPE_S = 0.003547;
@@ -117,12 +118,12 @@ export default function WedgeInterferometerVisualizer() {
       if (!ctx) return;
 
       ctx.scale(dpr, dpr);
-      const styles = getComputedStyle(document.documentElement);
-      const bg = styles.getPropertyValue('--bg-subtle').trim() || '#f0eee9';
-      const border = styles.getPropertyValue('--border').trim() || '#dcd8ce';
-      const inkMuted = styles.getPropertyValue('--ink-muted').trim() || '#444c5c';
-      const accent = styles.getPropertyValue('--accent').trim() || '#0d4fa8';
-      const secondary = styles.getPropertyValue('--secondary').trim() || '#0b6e78';
+      const pal = getCanvasPalette();
+      const bg = pal.surfaceSolid;
+      const border = pal.border;
+      const inkMuted = pal.inkMuted;
+      const accent = pal.ink;
+      const secondary = pal.secondary;
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, plotW, plotH);

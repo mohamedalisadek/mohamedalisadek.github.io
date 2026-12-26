@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import HeroSignalCanvas from '../components/HeroSignalCanvas';
+import CopyEmailButton from '../components/CopyEmailButton';
 import { profile } from '../data/profile';
 
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -17,10 +19,10 @@ const countForPillar = (cat: string) => {
 
 <BaseLayout title={profile.name} description={profile.subheadline}>
   <!-- Frosted Architectural Hero -->
-  <section class="site-container pt-8 sm:pt-12">
-    <div class="frosted-panel p-6 sm:p-10 lg:p-12 space-y-8">
+  <section class="site-container pt-6 sm:pt-10">
+    <div class="frosted-panel p-6 sm:p-10 lg:p-11 space-y-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div class="lg:col-span-8 space-y-5">
+        <div class="lg:col-span-7 space-y-5">
           <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
             <span
               class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-semibold"
@@ -38,7 +40,7 @@ const countForPillar = (cat: string) => {
             {profile.subheadline}
           </p>
 
-          <div class="flex flex-wrap items-center gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
             <a
               href="/projects"
               class="tap-target inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm no-underline transition-opacity hover:opacity-90"
@@ -49,65 +51,61 @@ const countForPillar = (cat: string) => {
             </a>
             <a
               href="/visualizers"
-              class="tap-target inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm no-underline border transition-colors"
+              class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm no-underline border transition-colors"
               style="background-color: var(--surface); border-color: var(--border-strong); color: var(--ink);"
             >
               <span>Visualizers Lab</span>
+              <span class="count-pill">5</span>
             </a>
-            <a
-              href="/cv"
-              class="tap-target inline-flex items-center px-4 py-2.5 rounded-xl font-medium text-sm no-underline hover:underline underline-offset-4"
-              style="color: var(--ink-muted);"
-            >
-              CV &amp; Research
-            </a>
+            <CopyEmailButton client:load email={profile.email} />
           </div>
         </div>
 
-        <!-- Compact Status / Focus Rail (inspired by frosted planner panel) -->
-        <aside class="lg:col-span-4 card-surface p-5 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--ink-subtle);">
-              Current Focus
-            </span>
-            <span class="count-pill">2026–2027</span>
-          </div>
+        <!-- Alive Hero Wavefront Widget + Current Status -->
+        <aside class="lg:col-span-5 space-y-3.5">
+          <HeroSignalCanvas client:load />
 
-          <div class="rounded-xl p-3 border frosted-hatch space-y-1" style="border-color: var(--border);">
-            <div class="flex items-center justify-between gap-2 text-xs font-mono">
-              <span class="font-semibold" style="color: var(--ink);">MANAR · Team 21 Lead</span>
-              <span class="count-pill">AI+RF</span>
+          <div class="card-surface p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="font-semibold uppercase tracking-wider" style="color: var(--ink-subtle);">Current Work</span>
+              <span class="count-pill">2026–2027</span>
             </div>
-            <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
-              BIM-aware indoor Wi-Fi planner on Sionna RT + uncertainty-aware neural surrogates.
-            </p>
-          </div>
-
-          <div class="rounded-xl p-3 border space-y-1" style="background-color: var(--bg-subtle); border-color: var(--border);">
-            <div class="flex items-center justify-between gap-2 text-xs font-mono">
-              <span class="font-semibold" style="color: var(--ink);">ICEENG / IICC 2027</span>
-              <span class="count-pill">Paper</span>
-            </div>
-            <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
-              Co-authored KAN &amp; MoE silicon photonic surrogates (−67% error vs. MLP).
-            </p>
-          </div>
-
-          <div class="flex items-center justify-between pt-1 text-xs font-mono" style="color: var(--ink-subtle);">
-            <span>Zewail City · B.Sc. CIE</span>
-            <a href={`mailto:${profile.email}`} class="font-semibold no-underline hover:underline" style="color: var(--secondary);">
-              Contact &rarr;
+            <a
+              href="/projects/wifi-planner"
+              class="block rounded-xl p-2.5 border frosted-hatch no-underline hover:opacity-90"
+              style="border-color: var(--border);"
+            >
+              <div class="flex items-center justify-between gap-2 text-xs font-mono">
+                <span class="font-semibold" style="color: var(--ink);">MANAR · Team 21 Lead</span>
+                <span class="count-pill">AI+RF</span>
+              </div>
+              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">
+                Sionna RT indoor Wi-Fi planner &amp; neural coverage surrogates.
+              </p>
+            </a>
+            <a
+              href="/projects/mzm-surrogate-kan-moe"
+              class="block rounded-xl p-2.5 border no-underline hover:opacity-90"
+              style="background-color: var(--bg-subtle); border-color: var(--border);"
+            >
+              <div class="flex items-center justify-between gap-2 text-xs font-mono">
+                <span class="font-semibold" style="color: var(--ink);">IICC / ICEENG 2027</span>
+                <span class="count-pill">Submitted</span>
+              </div>
+              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">
+                KAN &amp; MoE silicon photonic surrogates (−67% test error vs. MLP).
+              </p>
             </a>
           </div>
         </aside>
       </div>
 
       <!-- Domain Priority Pillars (1. Wireless & AI -> 2. Optics -> 3. Embedded & CV) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
         {profile.focusPillars.map((pillar) => (
           <a
             href={`/projects?domain=${encodeURIComponent(pillar.filterCategory)}`}
-            class="card-surface card-interactive p-5 flex flex-col gap-2.5 no-underline"
+            class="card-surface card-interactive p-5 flex flex-col gap-2 no-underline"
           >
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-mono font-semibold" style="color: var(--secondary);">
@@ -125,10 +123,10 @@ const countForPillar = (cat: string) => {
     </div>
   </section>
 
-  <!-- Selected Flagship Projects (ordered Wireless & AI -> Optics -> Embedded) -->
-  <section class="site-container pt-14 sm:pt-18 space-y-7">
+  <!-- Selected Flagship Projects -->
+  <section class="site-container pt-14 space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div class="space-y-1.5">
+      <div class="space-y-1">
         <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
           Wireless &amp; AI · Optics · Systems
         </p>
@@ -151,22 +149,22 @@ const countForPillar = (cat: string) => {
     </div>
   </section>
 
-  <!-- Compact Visualizers Launcher (ordered Wireless -> Coding -> Optics) -->
-  <section class="site-container pt-14 sm:pt-18">
+  <!-- Compact Visualizers Launcher -->
+  <section class="site-container pt-14">
     <div class="frosted-panel p-6 sm:p-8 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl sm:text-2xl font-bold">Interactive Visualizers</h2>
+          <h2 class="text-xl sm:text-2xl font-bold">Interactive Visualizers Lab</h2>
           <p class="text-sm mt-1" style="color: var(--ink-muted);">
-            Live browser simulations built for desktop, tablet, and mobile.
+            Five live engineering playgrounds — drag Wi-Fi APs, test O-RAN LP vs. QP cliffs, dial 16-QAM SNR, flip Hamming bits, or tune Fabry–Pérot fringes.
           </p>
         </div>
         <a
           href="/visualizers"
-          class="tap-target inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold no-underline self-start sm:self-auto"
+          class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold no-underline self-start sm:self-auto shrink-0"
           style="background-color: var(--accent); color: var(--accent-contrast);"
         >
-          <span>Open Lab</span>
+          <span>Open All 5</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
       </div>
@@ -175,24 +173,24 @@ const countForPillar = (cat: string) => {
         {[
           {
             num: '01',
-            tag: 'Wireless SDR',
-            title: '16-QAM Constellation & LO Offset',
-            desc: 'Sweep SNR, carrier phase rotation, and pilot derotation in real time.',
-            href: '/visualizers#qam-constellation',
+            tag: 'AI + Wireless',
+            title: 'MANAR Lite Wi-Fi Planner',
+            desc: 'Drag 1–2 APs across concrete & drywall walls under Egypt NTRA 2.4 / 5 / 6 GHz caps.',
+            href: '/visualizers#manar-wifi',
           },
           {
             num: '02',
-            tag: 'Coding Theory',
-            title: 'Hamming (7,4) ECC Codec',
-            desc: 'Flip channel bits and inspect live 3-bit syndrome error localization.',
-            href: '/visualizers#hamming-ecc',
+            tag: 'Open RAN',
+            title: 'O-RAN LP vs. QP Arbiter',
+            desc: 'Sweep faulty xApp weight α across the 0.50 breakdown threshold in real time.',
+            href: '/visualizers#oran-arbiter',
           },
           {
-            num: '03',
-            tag: 'Optical Physics',
-            title: 'Wedge-Interferometer Fringes',
-            desc: '2D Fabry–Pérot CCD spot and Airy fringe shift vs. refractive index.',
-            href: '/visualizers#wedge-interferometer',
+            num: '03–05',
+            tag: 'SDR · ECC · Optics',
+            title: '16-QAM, Hamming & Wedge Lab',
+            desc: 'Interactive constellation derotation, syndrome decoding, and Fabry–Pérot CCD fringes.',
+            href: '/visualizers#qam-constellation',
           },
         ].map((vis) => (
           <a
@@ -211,22 +209,24 @@ const countForPillar = (cat: string) => {
     </div>
   </section>
 
-  <!-- Compact Contact Strip (Full Experience & Research live on /cv to avoid redundancy) -->
+  <!-- Compact Contact Strip -->
   <section class="site-container pt-14">
     <div class="card-surface p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div class="space-y-1">
         <h2 class="text-lg sm:text-xl font-bold">Open to AI + Wireless, Photonics &amp; Engineering Roles</h2>
         <p class="text-sm" style="color: var(--ink-muted);">
-          Read my full research, internships, and skills on the <a href="/cv" class="underline underline-offset-4" style="color: var(--secondary);">CV page</a>, or reach out directly.
+          Full research, internships, and skills on the <a href="/cv" class="underline underline-offset-4" style="color: var(--secondary);">CV page</a>, or download the public PDF directly.
         </p>
       </div>
       <div class="flex flex-wrap gap-2.5 shrink-0">
+        <CopyEmailButton client:visible email={profile.email} />
         <a
-          href={`mailto:${profile.email}`}
+          href="/Mohammed_Ali_Sadek_CV.pdf"
+          download
           class="tap-target inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold no-underline"
           style="background-color: var(--accent); color: var(--accent-contrast);"
         >
-          Email
+          Download CV &darr;
         </a>
         <a
           href={profile.linkedin}
@@ -236,15 +236,6 @@ const countForPillar = (cat: string) => {
           style="background-color: var(--surface-solid); border-color: var(--border-strong); color: var(--ink);"
         >
           LinkedIn &#8599;
-        </a>
-        <a
-          href={profile.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="tap-target inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold no-underline border"
-          style="background-color: var(--surface-solid); border-color: var(--border-strong); color: var(--ink);"
-        >
-          GitHub &#8599;
         </a>
       </div>
     </div>

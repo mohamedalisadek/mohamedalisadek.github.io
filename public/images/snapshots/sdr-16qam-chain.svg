@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#f8fafd"/>
+  <rect x="24" y="24" width="752" height="402" rx="18" fill="#ffffff" stroke="#d9e2ee" stroke-width="1.5"/>
+  <text x="52" y="64" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" fill="#141928">16-QAM Image Transceiver over USRP NI-2920 SDR (450 MHz)</text>
+  <text x="52" y="86" font-family="JetBrains Mono, monospace" font-size="12" fill="#5b687d">MATLAB Physical-Layer Chain · AWGN / Rician / Rayleigh + Zero-Forcing · LabVIEW Hardware OTA</text>
+
+  <!-- TX Block -->
+  <rect x="52" y="146" width="154" height="156" rx="14" fill="#f2f6fb" stroke="#14192c" stroke-width="1.6"/>
+  <text x="129" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#14192c">TX BASEBAND</text>
+  <text x="129" y="206" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#475368">Image Bitstream</text>
+  <text x="129" y="228" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#475368">Gray 16-QAM Map</text>
+  <text x="129" y="250" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#475368">Pulse Shaping</text>
+  <text x="129" y="280" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#2b5b8c">MATLAB / LabVIEW</text>
+
+  <line x1="206" y1="224" x2="246" y2="224" stroke="#2b5b8c" stroke-width="2.5"/>
+  <polygon points="246,218 256,224 246,230" fill="#2b5b8c"/>
+
+  <!-- RF Channel -->
+  <rect x="256" y="130" width="212" height="188" rx="14" fill="#14192c"/>
+  <text x="362" y="164" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#9fc2e6">RF / FADING CHANNEL</text>
+  <text x="362" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#ffffff">USRP NI-2920 @ 450 MHz</text>
+  <text x="362" y="228" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#cdd9e8">AWGN · Rician · Rayleigh</text>
+  <text x="362" y="254" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#f2c37c">Diagnosed LO Phase Offset</text>
+  <text x="362" y="286" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#7de0b4">Validated down to 18 dB SNR</text>
+
+  <line x1="468" y1="224" x2="508" y2="224" stroke="#2b5b8c" stroke-width="2.5"/>
+  <polygon points="508,218 518,224 508,230" fill="#2b5b8c"/>
+
+  <!-- RX Block -->
+  <rect x="518" y="146" width="230" height="156" rx="14" fill="#f2f6fb" stroke="#2b5b8c" stroke-width="1.6"/>
+  <text x="633" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#2b5b8c">RX &amp; EQUALIZATION</text>
+  <text x="633" y="206" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#475368">Zero-Forcing Equalizer</text>
+  <text x="633" y="228" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#475368">Constellation Demapper</text>
+  <text x="633" y="250" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#475368">BER vs. Theory Curve Match</text>
+  <text x="633" y="280" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#165e3e">Image Recovery Verified</text>
+
+  <text x="52" y="374" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#5b687d">Interactive companion demo available in Visualizers Lab → #qam-constellation</text>
+</svg>

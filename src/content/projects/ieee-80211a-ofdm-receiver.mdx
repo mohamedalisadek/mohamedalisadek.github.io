@@ -19,6 +19,8 @@ metrics:
     value: "All 8 (6–54 Mbps)"
   - label: "Baseband Rate"
     value: "20 MHz · 64-pt FFT"
+coverImage: "/images/snapshots/ofdm-channel-equalization.png"
+coverAlt: "IEEE 802.11a OFDM receiver verification plots showing LTF channel magnitude estimation, MSE vs SNR matching theory, ZF vs MMSE equalization in a spectral null, and 24 Mbps 16-QAM pilot phase tracking."
 role: "Wireless Baseband & Sync Verification Collaborator"
 advisor: "CIE 478 — Advanced Wireless Communication Systems · Zewail City"
 ---
@@ -40,6 +42,11 @@ Practical OFDM receivers receive continuous streams of noisy, multipath-distorte
 9. **Demapping, Deinterleaving, Depuncturing, $K=7$ Viterbi & Descrambling:** Recovers verified PSDU payloads across all 8 IEEE 802.11a modulation/coding rates (BPSK through 64-QAM).
 
 ## Verification Highlights
+
+<figure>
+  <img src="/images/snapshots/ofdm-channel-equalization.png" alt="Task 6 verification plots showing LTF channel magnitude estimation, MSE vs SNR matching theory, ZF vs MMSE equalization in a spectral null, and 24 Mbps 16-QAM pilot phase tracking" />
+  <figcaption><code>fig8_channel_est_and_equalization.png</code>: 4-tap multipath LTF channel estimation, MSE vs. SNR tracking theoretical $\sigma_w^2/2$, MMSE outperforming ZF in a deep spectral null, and pilot phase tracking under 1200 Hz residual CFO.</figcaption>
+</figure>
 
 - **53 / 53 Automated Unit Tests Passing:** Verified numerically against IEEE 802.11a Annex G Tables `G.3`, `G.6`, `G.7–G.24` across preamble generation, multipath Rayleigh channel models, convolutional coding, synchronization, equalization, and full packet decoding.
 - **Upcoming Phases:** Full end-to-end BER vs. SNR curves with 95% confidence bounds and fixed-point (`Qm.n`) quantization hardware trade-off analysis.

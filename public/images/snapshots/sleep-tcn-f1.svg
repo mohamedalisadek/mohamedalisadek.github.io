@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#f8fafd"/>
+  <rect x="24" y="24" width="752" height="402" rx="18" fill="#ffffff" stroke="#d9e2ee" stroke-width="1.5"/>
+  <text x="52" y="64" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" fill="#141928">Single-Channel EEG Sleep Staging · Causal Dilated TCN + Focal Loss</text>
+  <text x="52" y="86" font-family="JetBrains Mono, monospace" font-size="12" fill="#5b687d">Sleep-EDF Expanded (Fpz-Cz) · ~350K Params · 95.23% Test Accuracy · 0.86 Macro F1</text>
+
+  <rect x="52" y="114" width="696" height="278" rx="14" fill="#f2f6fb" stroke="#dfe7f1"/>
+
+  <!-- 5 vertical bars for Wake, N1, N2, N3, REM -->
+  <line x1="94" y1="334" x2="710" y2="334" stroke="#cbd7e6" stroke-width="1.5"/>
+
+  <!-- Wake 0.99 -->
+  <rect x="122" y="156" width="76" height="178" rx="8" fill="#14192c"/>
+  <text x="160" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#14192c">0.99</text>
+  <text x="160" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141928">Wake</text>
+
+  <!-- N1 0.63 -->
+  <rect x="242" y="221" width="76" height="113" rx="8" fill="#7a4b10"/>
+  <text x="280" y="211" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#7a4b10">0.63</text>
+  <text x="280" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141928">N1 (3.1%)</text>
+
+  <!-- N2 0.90 -->
+  <rect x="362" y="172" width="76" height="162" rx="8" fill="#2b5b8c"/>
+  <text x="400" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#2b5b8c">0.90</text>
+  <text x="400" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141928">N2</text>
+
+  <!-- N3 0.88 -->
+  <rect x="482" y="176" width="76" height="158" rx="8" fill="#2b5b8c"/>
+  <text x="520" y="166" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#2b5b8c">0.88</text>
+  <text x="520" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141928">N3</text>
+
+  <!-- REM 0.92 -->
+  <rect x="602" y="168" width="76" height="166" rx="8" fill="#165e3e"/>
+  <text x="640" y="158" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#165e3e">0.92</text>
+  <text x="640" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141928">REM</text>
+
+  <text x="94" y="378" font-family="JetBrains Mono, monospace" font-size="11" fill="#5b687d">Per-Stage Test F1 Score · Dilations d ∈ {1, 2, 4, 8} (~2.4 s causal receptive field) · γ = 3 Focal Loss</text>
+</svg>

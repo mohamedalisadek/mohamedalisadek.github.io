@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getCanvasPalette } from '../../lib/canvasTheme';
 
 const LEVELS = [-3, -1, 1, 3];
 const NORM = Math.sqrt(10); // Unit average symbol energy for 16-QAM
@@ -116,13 +117,13 @@ export default function QamConstellationVisualizer() {
       if (!ctx) return;
 
       ctx.scale(dpr, dpr);
-      const styles = getComputedStyle(document.documentElement);
-      const bg = styles.getPropertyValue('--bg-subtle').trim() || '#f0eee9';
-      const border = styles.getPropertyValue('--border').trim() || '#dcd8ce';
-      const ink = styles.getPropertyValue('--ink').trim() || '#131720';
-      const inkMuted = styles.getPropertyValue('--ink-muted').trim() || '#444c5c';
-      const accent = styles.getPropertyValue('--secondary').trim() || '#2b5b8c';
-      const errColor = styles.getPropertyValue('--private-ink').trim() || '#7a4b10';
+      const pal = getCanvasPalette();
+      const bg = pal.surfaceSolid;
+      const border = pal.border;
+      const ink = pal.ink;
+      const inkMuted = pal.inkMuted;
+      const accent = pal.secondary;
+      const errColor = pal.warn;
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, size, size);

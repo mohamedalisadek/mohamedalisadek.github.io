@@ -1,8 +1,10 @@
 ---
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
+import { getCollection } from 'astro:content';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import CommandPalette, { type SearchEntry } from '../components/CommandPalette';
 import { profile } from '../data/profile';
 
 interface Props {
@@ -14,7 +16,7 @@ interface Props {
 const {
   title,
   description = profile.subheadline,
-  ogImage = '/images/snapshots/manar-clinic-raytracing.png',
+  ogImage = '/og-card.png',
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, profile.siteUrl);
@@ -22,6 +24,118 @@ const fullTitle =
   title === profile.name
     ? `${profile.name} | AI + Wireless Communications & Optics`
     : `${title} | ${profile.name}`;
+
+const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const searchEntries: SearchEntry[] = [
+  ...allProjects.map((p) => ({
+    id: `proj-${p.id}`,
+    title: p.data.shortTitle ?? p.data.title,
+    subtitle: `${p.data.category} · ${p.data.date}${p.data.visibility === 'private' ? ' · Private Repo' : ''}`,
+    group: 'Projects' as const,
+    href: `/projects/${p.id}`,
+    keywords: `${p.data.tags.join(' ')} ${p.data.summary}`,
+  })),
+  {
+    id: 'vis-manar',
+    title: 'MANAR Lite — Indoor Wi-Fi Coverage Playground',
+    subtitle: 'Drag 1–2 APs across walls (COST 231 + ITU-R P.2040-4 + NTRA)',
+    group: 'Visualizers',
+    href: '/visualizers#manar-wifi',
+    keywords: 'wifi manar sionna ntra heatmap rssi propagation coverage',
+  },
+  {
+    id: 'vis-oran',
+    title: 'O-RAN xApp Conflict Arbiter (LP vs. QP)',
+    subtitle: 'Sweep faulty xApp weight α across the 0.50 breakdown cliff',
+    group: 'Visualizers',
+    href: '/visualizers#oran-arbiter',
+    keywords: 'oran 5g lp qp convex optimization conflict xapp',
+  },
+  {
+    id: 'vis-qam',
+    title: '16-QAM Constellation & LO Phase-Offset Visualizer',
+    subtitle: 'Explore AWGN, carrier phase rotation & pilot derotation',
+    group: 'Visualizers',
+    href: '/visualizers#qam-constellation',
+    keywords: '16-qam sdr usrp constellation snr evm ber',
+  },
+  {
+    id: 'vis-hamming',
+    title: 'Hamming (7,4) Error-Correcting Code Codec',
+    subtitle: 'Interactive parity encoding, channel noise & syndrome decoding',
+    group: 'Visualizers',
+    href: '/visualizers#hamming-ecc',
+    keywords: 'hamming ecc coding theory parity syndrome',
+  },
+  {
+    id: 'vis-wedge',
+    title: 'Wedge-Interferometer Fringe & Sensitivity Explorer',
+    subtitle: '2D Fabry–Pérot CCD spot & 1D Airy shift vs. refractive index',
+    group: 'Visualizers',
+    href: '/visualizers#wedge-interferometer',
+    keywords: 'optics photonics fabry perot interferometer airy glucose',
+  },
+  {
+    id: 'nav-home',
+    title: 'Home Overview',
+    subtitle: 'AI + Wireless Communications & Optics portfolio',
+    group: 'Navigation',
+    href: '/',
+    keywords: 'home start overview',
+  },
+  {
+    id: 'nav-cv',
+    title: 'CV & Research',
+    subtitle: 'Publications, internships, education & skills',
+    group: 'Navigation',
+    href: '/cv',
+    keywords: 'cv resume research experience skills',
+  },
+  {
+    id: 'nav-cv-pdf',
+    title: 'Download Public CV (PDF)',
+    subtitle: 'Clean printable 2-page PDF copy',
+    group: 'Navigation',
+    href: '/Mohammed_Ali_Sadek_CV.pdf',
+    external: true,
+    keywords: 'download pdf resume cv',
+  },
+  {
+    id: 'act-email',
+    title: `Copy Email (${profile.email})`,
+    subtitle: 'Copy email address directly to clipboard',
+    group: 'Actions',
+    action: 'copy-email',
+    keywords: 'contact email copy clipboard',
+  },
+  {
+    id: 'act-theme',
+    title: 'Toggle Frosted Ice / Midnight Frost Theme',
+    subtitle: 'Switch between light and dark color schemes',
+    group: 'Actions',
+    action: 'toggle-theme',
+    keywords: 'theme dark light color mode frosted',
+  },
+  {
+    id: 'act-github',
+    title: 'Open GitHub Profile',
+    subtitle: 'github.com/mohamedalisadek',
+    group: 'Actions',
+    href: profile.github,
+    external: true,
+    keywords: 'github code repos',
+  },
+  {
+    id: 'act-linkedin',
+    title: 'Open LinkedIn Profile',
+    subtitle: 'linkedin.com/in/mohammed-sadek2710',
+    group: 'Actions',
+    href: profile.linkedin,
+    external: true,
+    keywords: 'linkedin network profile',
+  },
+];
 ---
 
 <!doctype html>
@@ -51,7 +165,10 @@ const fullTitle =
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={new URL(ogImage, profile.siteUrl)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={new URL(ogImage, profile.siteUrl)} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,5 +184,6 @@ const fullTitle =
       <slot />
     </main>
     <Footer />
+    <CommandPalette client:load items={searchEntries} email={profile.email} />
   </body>
 </html>

@@ -22,6 +22,9 @@ const projects = defineCollection({
     repoUrl: z.string().url().optional(),
     secondaryRepoUrl: z.string().url().optional(),
     secondaryRepoLabel: z.string().optional(),
+    reportUrl: z.string().url().optional(),
+    reportLabel: z.string().optional(),
+    bibtex: z.string().optional(),
     liveVisualizerSlug: z.string().optional(),
     tags: z.array(z.string()),
     metrics: z

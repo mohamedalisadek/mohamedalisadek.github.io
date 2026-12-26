@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#f8fafd"/>
+  <rect x="24" y="24" width="752" height="402" rx="18" fill="#ffffff" stroke="#d9e2ee" stroke-width="1.5"/>
+  <text x="52" y="64" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" fill="#141928">9-Class PCB Defect Classification · Controlled DsPCBSD+ Benchmark</text>
+  <text x="52" y="86" font-family="JetBrains Mono, monospace" font-size="12" fill="#5b687d">Identical 97,026 Offline-Augmented Crops · dHash Deduplicated · Square-Root Class Weighting</text>
+
+  <!-- Bars -->
+  <rect x="52" y="114" width="696" height="278" rx="14" fill="#f2f6fb" stroke="#dfe7f1"/>
+
+  <text x="76" y="158" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#475368">1. Classical HOG + LBP + XGBoost (2,099 features)</text>
+  <rect x="76" y="168" width="461" height="24" rx="6" fill="#9fb2c9"/>
+  <text x="548" y="185" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#475368">79.49% Acc · 76.43% Macro F1</text>
+
+  <text x="76" y="232" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#141928">2. Custom 4-Block Residual CNN (1.32M params, from scratch)</text>
+  <rect x="76" y="242" width="539" height="24" rx="6" fill="#2b5b8c"/>
+  <text x="626" y="259" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#2b5b8c">92.94% · 92.29%</text>
+
+  <text x="76" y="306" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" fill="#141928">3. EfficientNet-B0 Full Fine-Tune (4.3M params · AMP + torch.compile)</text>
+  <rect x="76" y="316" width="556" height="28" rx="7" fill="#14192c"/>
+  <text x="642" y="335" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#14192c">95.82% · 95.12%</text>
+
+  <text x="76" y="374" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#165e3e">All 9 AOI classes &gt; 87% F1 (Hole Breakout 1.00 · Scratch 0.98 · Open 0.97 · Spur 0.97)</text>
+</svg>

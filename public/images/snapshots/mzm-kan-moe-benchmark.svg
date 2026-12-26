@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#f8fafd"/>
+  <rect x="24" y="24" width="752" height="402" rx="18" fill="#ffffff" stroke="#d9e2ee" stroke-width="1.5"/>
+  <text x="52" y="64" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" fill="#141928">Silicon MZM Surrogates · Parameter-Matched Comparison (~336K Params, 9,614 Devices)</text>
+  <text x="52" y="86" font-family="JetBrains Mono, monospace" font-size="12" fill="#5b687d">Submitted to IICC / ICEENG 2027 · JAX / Flax · Relative Test Error &amp; Data Efficiency</text>
+
+  <!-- Left panel: Relative test error -->
+  <rect x="52" y="110" width="352" height="288" rx="14" fill="#f2f6fb" stroke="#dfe7f1"/>
+  <text x="72" y="138" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" fill="#141928">Relative Test Error (Lower is Better)</text>
+
+  <text x="72" y="182" font-family="JetBrains Mono, monospace" font-size="12" fill="#475368">MLP Baseline (1.00×)</text>
+  <rect x="72" y="192" width="300" height="28" rx="7" fill="#cbd7e6"/>
+  <text x="316" y="210" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141928">100%</text>
+
+  <text x="72" y="252" font-family="JetBrains Mono, monospace" font-size="12" fill="#141928">Standalone KAN (−65%)</text>
+  <rect x="72" y="262" width="105" height="28" rx="7" fill="#2b5b8c"/>
+  <text x="188" y="280" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#2b5b8c">35% (−65%)</text>
+
+  <text x="72" y="322" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141928">MoE-KAN (−67%)</text>
+  <rect x="72" y="332" width="99" height="28" rx="7" fill="#14192c"/>
+  <text x="182" y="350" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#14192c">33% (−67%)</text>
+
+  <!-- Right panel: 16x Data efficiency -->
+  <rect x="424" y="110" width="324" height="288" rx="14" fill="#f2f6fb" stroke="#dfe7f1"/>
+  <text x="444" y="138" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" fill="#141928">16× Training Sample Efficiency</text>
+
+  <rect x="444" y="164" width="284" height="82" rx="12" fill="#ffffff" stroke="#d8e1ed"/>
+  <text x="462" y="190" font-family="JetBrains Mono, monospace" font-size="11" fill="#5b687d">MLP BASELINE FULL SET</text>
+  <text x="462" y="226" font-family="JetBrains Mono, monospace" font-size="26" font-weight="700" fill="#647188">7,691 samples</text>
+
+  <rect x="444" y="262" width="284" height="112" rx="12" fill="#14192c"/>
+  <text x="462" y="288" font-family="JetBrains Mono, monospace" font-size="11" fill="#9fc2e6">MoE-KAN OUTPERFORMS WITH ONLY</text>
+  <text x="462" y="328" font-family="JetBrains Mono, monospace" font-size="30" font-weight="700" fill="#ffffff">481 samples</text>
+  <text x="462" y="356" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#cdd9e8">6.25% of training data · 8D geometry → BW, IL, Vπ</text>
+</svg>
