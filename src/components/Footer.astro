@@ -1,0 +1,35 @@
+---
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-20 border-t" style="border-color: var(--border); background-color: var(--bg-subtle);">
+  <div class="site-container py-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <div class="space-y-1.5">
+      <p class="font-semibold text-base" style="font-family: var(--font-display); color: var(--ink);">
+        {profile.name}
+      </p>
+      <p class="text-sm max-w-md" style="color: var(--ink-muted);">
+        Communication &amp; Information Engineering · Zewail City of Science and Technology · {profile.location}
+      </p>
+      <p class="text-xs font-mono" style="color: var(--ink-subtle);">
+        &copy; {year} {profile.name} · Built with Astro, React Islands &amp; swappable CSS tokens
+      </p>
+    </div>
+
+    <nav aria-label="Footer links" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      <a href={`mailto:${profile.email}`} class="hover:underline underline-offset-4 tap-target inline-flex items-center" style="color: var(--ink-muted);">
+        Email
+      </a>
+      <a href={profile.github} target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4 tap-target inline-flex items-center" style="color: var(--ink-muted);">
+        GitHub
+      </a>
+      <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4 tap-target inline-flex items-center" style="color: var(--ink-muted);">
+        LinkedIn
+      </a>
+      <a href="/cv" class="hover:underline underline-offset-4 tap-target inline-flex items-center" style="color: var(--ink-muted);">
+        CV &amp; Research
+      </a>
+    </nav>
+  </div>
+</footer>

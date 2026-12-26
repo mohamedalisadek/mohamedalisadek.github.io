@@ -1,0 +1,144 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { data } = project;
+const isPrivate = data.visibility === 'private';
+---
+
+<BaseLayout title={data.shortTitle ?? data.title} description={data.summary} ogImage={data.coverImage}>
+  <article>
+    <header class="engineering-grid border-b" style="border-color: var(--border);">
+      <div class="site-container py-10 sm:py-14 space-y-6">
+        <nav aria-label="Breadcrumb" class="text-xs font-mono">
+          <a href="/projects" class="no-underline hover:underline underline-offset-4 tap-target inline-flex items-center gap-1" style="color: var(--accent);">
+            <span aria-hidden="true">&larr;</span>
+            <span>All Projects</span>
+          </a>
+        </nav>
+
+        <div class="space-y-4 max-w-4xl">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded-full font-medium" style="background-color: var(--accent-soft); color: var(--accent);">
+              {data.category}
+            </span>
+            <span class="px-2.5 py-1 rounded-full border" style="background-color: var(--surface); border-color: var(--border); color: var(--ink-muted);">
+              {data.status} · {data.date}
+            </span>
+            {isPrivate && (
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-semibold"
+                style="background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                Private Repository · Snapshot
+              </span>
+            )}
+          </div>
+
+          <h1 class="text-hero">{data.title}</h1>
+          <p class="text-lead" style="color: var(--ink-muted);">{data.summary}</p>
+
+          {(data.role || data.advisor) && (
+            <div class="flex flex-wrap gap-x-6 gap-y-1 text-xs sm:text-sm font-mono pt-1" style="color: var(--ink-subtle);">
+              {data.role && <span>Role: {data.role}</span>}
+              {data.advisor && <span>{data.advisor}</span>}
+            </div>
+          )}
+
+          <!-- Action Links -->
+          <div class="flex flex-wrap gap-3 pt-2">
+            {data.repoUrl && (
+              <a
+                href={data.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold no-underline border"
+                style={
+                  isPrivate
+                    ? 'background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);'
+                    : 'background-color: var(--accent); color: var(--accent-contrast); border-color: var(--accent);'
+                }
+              >
+                <span>{isPrivate ? 'GitHub Repository (Private)' : 'View on GitHub'}</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            )}
+            {data.secondaryRepoUrl && (
+              <a
+                href={data.secondaryRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold no-underline border"
+                style="background-color: var(--surface); color: var(--ink); border-color: var(--border-strong);"
+              >
+                <span>{data.secondaryRepoLabel ?? 'Companion Repository'}</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            )}
+            {data.liveVisualizerSlug && (
+              <a
+                href={`/visualizers#${data.liveVisualizerSlug}`}
+                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold no-underline border"
+                style="background-color: var(--secondary-soft); color: var(--secondary); border-color: var(--border);"
+              >
+                <span>Open Interactive Visualizer &rarr;</span>
+              </a>
+            )}
+          </div>
+        </div>
+
+        <!-- Key Metrics -->
+        {data.metrics.length > 0 && (
+          <dl class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            {data.metrics.map((metric) => (
+              <div class="card-surface p-4">
+                <dt class="text-[0.7rem] font-mono uppercase tracking-wider" style="color: var(--ink-subtle);">
+                  {metric.label}
+                </dt>
+                <dd class="text-base sm:text-lg font-bold font-mono mt-1" style="color: var(--ink);">
+                  {metric.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </header>
+
+    <div class="site-container py-10 sm:py-14">
+      <div class="max-w-3xl prose-engineering">
+        <Content />
+      </div>
+
+      <div class="max-w-3xl mt-12 pt-6 border-t space-y-3" style="border-color: var(--border);">
+        <h2 class="text-xs font-mono uppercase tracking-widest" style="color: var(--ink-subtle);">
+          Technologies &amp; Methods
+        </h2>
+        <ul class="flex flex-wrap gap-2" role="list">
+          {data.tags.map((tag) => (
+            <li
+              class="text-xs font-mono px-2.5 py-1 rounded border"
+              style="background-color: var(--bg-subtle); color: var(--ink-muted); border-color: var(--border);"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

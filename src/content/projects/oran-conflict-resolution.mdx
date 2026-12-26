@@ -1,0 +1,54 @@
+---
+title: "Optimization-Based Conflict Resolution for Open RAN xApps"
+shortTitle: "Open RAN xApp Conflict Resolution (LP vs. QP)"
+summary: "Strictly black-box Near-RT RIC conflict arbiter comparing weighted ℓ₁ Linear Programming against ℓ₂² Quadratic Programming — deriving exact toolbox-free analytical solvers under 0.5 ms across 9,540 verified runs."
+category: "Wireless & DSP"
+status: "Completed"
+date: "Fall 2026"
+order: 5
+featured: true
+visibility: "public"
+repoUrl: "https://github.com/mohamedalisadek/MATH404-ORAN-Optimization"
+tags: ["Open RAN", "Linear Programming", "Quadratic Programming", "KKT", "MATLAB", "Convex Optimization"]
+metrics:
+  - label: "Analytical QP"
+    value: "0.17 – 0.21 ms"
+  - label: "Analytical LP"
+    value: "0.30 – 0.44 ms"
+  - label: "Healthy Excursion"
+    value: "0.000 (720 runs)"
+  - label: "Verified Runs"
+    value: "9,540 (0 Failures)"
+coverImage: "/images/snapshots/oran-fault-sweep.png"
+coverAlt: "Fault-weight sweep comparing LP, QP, Priority, and Average conflict arbiters under congestion and light traffic."
+coverCaption: "Closed-loop peak deviation vs. faulty xApp weight: LP guarantees zero healthy-range excursion below α = 0.5 with a breakdown cliff above 0.5, whereas QP responds smoothly across all weights."
+role: "Optimization & Verification Team"
+advisor: "MATH 404 · Prof. Ahmed Abdelsamea · Zewail City"
+---
+
+## Problem Formulation
+
+In multi-vendor **5G Open RAN** deployments, independent **xApps** on the Near-Real-Time RIC simultaneously request conflicting transmit powers and PRB bandwidth allocations while keeping their internal utility functions proprietary.
+
+We formulated a strictly **black-box conflict arbiter** observing only xApp proposals, operator weights, physical cell constraints (`C1–C5`), and the previous executed action — comparing **weighted $\ell_1$ Linear Programming (LP)** against **weighted $\ell_2^2$ Quadratic Programming (QP)** across **2,820 main closed-loop runs (2.28M steps)** and **6,720 bidirectional 6-fault runs** with **zero solver failures** (maximum constraint violation $1.1 \times 10^{-14}$).
+
+## Sub-Millisecond Exact Analytical Solvers
+
+By exploiting disjoint per-cell power and bandwidth budget separability, we replaced MATLAB's generic `linprog` / `quadprog` with exact, toolbox-free analytical solvers — cutting step runtime by **10–55×** and staying orders of magnitude below the `100 ms` Near-RT RIC control budget:
+
+| Formulation | Solver | Median Runtime *(M=1..3, K=3..15)* | Healthy-Range Excursion | Clean Served *(M=1 Heavy)* |
+| :--- | :--- | :---: | :---: | :---: |
+| **LP ($\ell_1$)** | `linprog` (3-stage epigraph) | 9.60 – 24.82 ms | **0.000** *(720/720 runs)* | 1.680 Mbit/s *(90% band)* |
+| **LP ($\ell_1$)** | `solve_lp_price` *(exact duality)* | **0.30 – 0.44 ms** | **0.000** *(720/720 runs)* | 1.680 Mbit/s *(90% band)* |
+| **QP ($\ell_2^2$)** | `quadprog` *(dense $H$)* | 1.94 – 2.07 ms | up to 0.058 / 0.151 | **1.767 Mbit/s** *(100% band)* |
+| **QP ($\ell_2^2$)** | `solve_kkt` *(clipping + bisection)* | **0.17 – 0.21 ms** | up to 0.058 / 0.151 | **1.767 Mbit/s** *(100% band)* |
+
+<figure>
+  <img src="/images/snapshots/oran-fault-sweep.png" alt="Peak deviation against faulty xApp weight under congestion and light traffic comparing Priority, Average, LP, and QP arbiters" />
+  <figcaption>Fault-weight sweep from the 39-page technical report: LP maintains flat fault immunity for $\alpha < 0.5$ and exhibits a breakdown cliff above $0.5$, whereas QP degrades smoothly and monotonically.</figcaption>
+</figure>
+
+## Key Engineering Insights
+
+- **Risk Profile, Not Speed:** Because analytical LP (`0.30–0.44 ms`) and QP (`0.17–0.21 ms`) both solve in under half a millisecond, choosing between $\ell_1$ and $\ell_2^2$ is strictly an operational risk decision.
+- **Fault Containment vs. Full Spectrum Utilization:** LP prevents untrusted xApps with weight $\alpha < 0.5$ from ever pulling allocations outside the healthy proposal hull (`0.000` excursion), while QP delivers **4.9–5.5% higher congestion throughput** because LP leaves ~10% slack spectrum unallocated (`lp_fill` recovers 91% of that gap).

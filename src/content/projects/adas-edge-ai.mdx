@@ -1,0 +1,45 @@
+---
+title: "ADAS-Edge-AI: Cyber-Physical Automotive Safety System"
+shortTitle: "ADAS-Edge-AI: On-Device Automotive Safety System"
+summary: "End-to-end ADAS prototype integrating register-level PIC16F877A safety firmware (FCW, AEB, auto headlights, door interlock) with a Raspberry Pi 4B quantized TensorFlow Lite lane detector, Firebase telemetry, and Flutter dashboard."
+category: "Embedded & Edge AI"
+status: "Completed"
+date: "May 2026"
+order: 4
+featured: true
+visibility: "public"
+repoUrl: "https://github.com/mohamedalisadek/ADAS-Edge-AI"
+tags: ["PIC16F877A", "Bare-Metal C", "Raspberry Pi", "TFLite", "UART", "Firebase", "Flutter"]
+metrics:
+  - label: "MCU Architecture"
+    value: "PIC16F877A @ 20 MHz"
+  - label: "ISR Sources"
+    value: "4 Multiplexed ISRs"
+  - label: "Cloud Latency"
+    value: "< 200 ms Telemetry"
+  - label: "Edge Inference"
+    value: "Quantized TFLite"
+role: "Embedded Firmware & Edge AI Integration"
+advisor: "CIE-349 / CIE-408 · Zewail City"
+---
+
+## Three-Node Cyber-Physical Architecture
+
+Built and tested on a custom 4WD RC-car demonstrator, **ADAS-Edge-AI** separates safety-critical deterministic actuation from vision perception and cloud telemetry across three decoupled nodes:
+
+1. **PIC16F877A Real-Time Safety Controller (20 MHz):** Bare-metal C firmware layered into `MCAL → HAL → APP`, running deterministic control loops at 6.7 Hz with a multiplexed ISR servicing four hardware interrupt vectors (Timer0 buzzer tick, RB0 emergency-stop falling edge, RB4 magnetic door-interlock change, and 9600-baud UART RX lane commands).
+2. **Raspberry Pi 4B Edge Perception Node:** Two systemd-managed microservices (`live.py` and `bridge.py`) running a zero-copy `Picamera2` → `128×128` → quantized **TensorFlow Lite** lane classifier (`safe`, `warning`, `off_track`), forwarding lane commands over UART to the PIC without blocking vision inference on network I/O.
+3. **Firebase Realtime Database & Flutter Dashboard:** State-transition-cached cloud telemetry delivering sub-200 ms updates (`laneState`, `laneConfidence`, distance zone, headlights, door status) to a mobile Flutter monitoring app.
+
+## Safety-Critical Control Subsystems
+
+| Subsystem | Sensor / Actuator | Control Behavior |
+| :--- | :--- | :--- |
+| **FCW & AEB** | HC-SR04 Ultrasonic (Timer1 `1.6 µs/tick`) + L298N PWM | 4-zone progressive speed throttling (`>50 cm`: 70%, `30–50 cm`: 40%, `10–30 cm`: 15%, `≤10 cm`: full stop + alarm) with sensor-fault sentinel protection |
+| **Auto Headlights** | 10-bit ADC LDR (`AN0`) + 4 LEDs | 3-state hysteresis machine (`LIT → WARNING 50% duty → DARK 100% duty`) eliminating flicker at threshold boundaries |
+| **Door Safety Interlock** | Magnetic reed switch (`RB4/RBIF`) | Hardware edge-interrupt motor cutoff and safety gate preventing movement until the door closes |
+| **Emergency Stop** | Tactile switch (`RB0/EXT_INT`) | Latching toggle interlock with immediate motor cutoff, audible alert, and UART status broadcast |
+
+## Model & Dataset Engineering
+
+Training frames were collected directly on the target vehicle camera (`collect_data.py`) to eliminate domain shift, and the resulting dataset and quantized TFLite model were published openly on HuggingFace (`MohammedAliSadek/adas-lane-detection`).

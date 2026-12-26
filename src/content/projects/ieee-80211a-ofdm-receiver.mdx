@@ -1,0 +1,45 @@
+---
+title: "Synchronized IEEE 802.11a OFDM Complex Baseband Receiver"
+shortTitle: "Synchronized IEEE 802.11a OFDM Receiver"
+summary: "Modular 9-stage IEEE 802.11a-1999 OFDM baseband transceiver in Python covering STF detection, coarse/fine CFO compensation, LTF timing, ZF/MMSE equalization, pilot tracking, and K=7 Viterbi decoding."
+category: "Wireless & DSP"
+status: "Ongoing"
+date: "Fall 2026"
+order: 6
+featured: true
+visibility: "public"
+repoUrl: "https://github.com/abdullah3ashry/802.11a-WIFI-Receiver"
+tags: ["IEEE 802.11a", "OFDM", "Python", "Synchronization", "CFO Estimation", "MMSE", "Viterbi"]
+metrics:
+  - label: "Receiver Chain"
+    value: "9 Baseband Stages"
+  - label: "Annex G Tests"
+    value: "53 / 53 Passing"
+  - label: "Data Rates"
+    value: "All 8 (6–54 Mbps)"
+  - label: "Baseband Rate"
+    value: "20 MHz · 64-pt FFT"
+role: "Wireless Baseband & Sync Verification Collaborator"
+advisor: "CIE 478 — Advanced Wireless Communication Systems · Zewail City"
+---
+
+## Architecture & Standards Compliance
+
+Practical OFDM receivers receive continuous streams of noisy, multipath-distorted baseband I/Q samples with unknown packet arrival times and Carrier Frequency Offset (CFO). We engineered a bit-exact **IEEE Std 802.11a-1999** transmitter, channel impairment simulator, and **9-stage synchronized baseband receiver** verified against IEEE Annex G test vectors.
+
+### 9-Stage Receiver Pipeline (`src/ofdm/`)
+
+1. **STF Packet Detection:** Autocorrelation-based Short Training Field (`10 × 16 = 160` samples, $8.0\ \mu\text{s}$) detection with controlled false-alarm and missed-detection sweeps.
+2. **STF Coarse CFO Estimation & Compensation:** Corrects large carrier frequency offsets up to $\pm 625\text{ kHz}$.
+3. **LTF Packet Timing Acquisition:** Cross-correlation against the Long Training Field (`32 + 2×64` samples) for sample-accurate frame boundary lock.
+4. **LTF Fine CFO Estimation & Compensation:** Refines residual frequency error over $\pm 156.25\text{ kHz}$.
+5. **Cyclic Prefix (CP) Symbol Timing & Removal:** Isolates the 64-sample FFT window ($T_{\text{FFT}} = 3.2\ \mu\text{s}$, $T_{\text{GI}} = 0.8\ \mu\text{s}$).
+6. **64-Point FFT & Subcarrier Extraction:** Extracts 48 data + 4 pilot subcarriers ($k \in \{-21, -7, +7, +21\}$) at $\Delta F = 312.5\text{ kHz}$ spacing.
+7. **LTF Channel & Noise Estimation ($\widehat{H}[k]$):** Estimates frequency-selective fading per subcarrier.
+8. **Frequency-Domain ZF / MMSE Equalization & Pilot Phase Tracking:** Tracks residual common phase error symbol-by-symbol across payload frames.
+9. **Demapping, Deinterleaving, Depuncturing, $K=7$ Viterbi & Descrambling:** Recovers verified PSDU payloads across all 8 IEEE 802.11a modulation/coding rates (BPSK through 64-QAM).
+
+## Verification Highlights
+
+- **53 / 53 Automated Unit Tests Passing:** Verified numerically against IEEE 802.11a Annex G Tables `G.3`, `G.6`, `G.7–G.24` across preamble generation, multipath Rayleigh channel models, convolutional coding, synchronization, equalization, and full packet decoding.
+- **Upcoming Phases:** Full end-to-end BER vs. SNR curves with 95% confidence bounds and fixed-point (`Qm.n`) quantization hardware trade-off analysis.

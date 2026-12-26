@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WedgeInterferometerVisualizer from '../../components/visualizers/WedgeInterferometerVisualizer';
+import HammingEccVisualizer from '../../components/visualizers/HammingEccVisualizer';
+import QamConstellationVisualizer from '../../components/visualizers/QamConstellationVisualizer';
+---
+
+<BaseLayout
+  title="Interactive Visualizers"
+  description="Interactive browser-based optical physics, error-correcting code, and wireless baseband visualizers built for desktop, tablet, and mobile."
+>
+  <section class="engineering-grid border-b" style="border-color: var(--border);">
+    <div class="site-container py-12 sm:py-16 space-y-5">
+      <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
+        Interactive Engineering Lab · 3 Live Samples
+      </p>
+      <h1 class="text-hero">Signal, Optics &amp; Coding Visualizers</h1>
+      <p class="text-lead max-w-2xl" style="color: var(--ink-muted);">
+        Hands-on simulations tied directly to my research and coursework. Every visualizer runs client-side with
+        responsive touch and desktop controls and adapts automatically to Light and Dark themes.
+      </p>
+
+      <nav aria-label="Jump to visualizer" class="flex flex-wrap gap-2.5 pt-1">
+        <a
+          href="#wedge-interferometer"
+          class="tap-target inline-flex items-center px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-mono no-underline"
+          style="background-color: var(--surface); border-color: var(--border); color: var(--ink);"
+        >
+          1. Wedge Interferometer
+        </a>
+        <a
+          href="#hamming-ecc"
+          class="tap-target inline-flex items-center px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-mono no-underline"
+          style="background-color: var(--surface); border-color: var(--border); color: var(--ink);"
+        >
+          2. Hamming (7,4) ECC
+        </a>
+        <a
+          href="#qam-constellation"
+          class="tap-target inline-flex items-center px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-mono no-underline"
+          style="background-color: var(--surface); border-color: var(--border); color: var(--ink);"
+        >
+          3. 16-QAM SDR Constellation
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="site-container py-10 sm:py-14 space-y-10">
+    <WedgeInterferometerVisualizer client:load />
+    <HammingEccVisualizer client:visible />
+    <QamConstellationVisualizer client:visible />
+  </div>
+</BaseLayout>

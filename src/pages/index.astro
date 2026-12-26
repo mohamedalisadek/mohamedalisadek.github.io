@@ -1,0 +1,274 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { profile } from '../data/profile';
+
+const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featuredProjects = allProjects.filter((p) => p.data.featured);
+---
+
+<BaseLayout title={profile.name} description={profile.subheadline}>
+  <!-- Hero -->
+  <section class="engineering-grid border-b" style="border-color: var(--border);">
+    <div class="site-container py-14 sm:py-20 lg:py-24">
+      <div class="max-w-3xl space-y-6">
+        <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+          <span
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full border font-medium"
+            style="background-color: var(--surface); border-color: var(--border); color: var(--ink-muted);"
+          >
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--secondary);" aria-hidden="true"></span>
+            Zewail City · B.Sc. CIE (Expected 2027)
+          </span>
+          <span
+            class="inline-flex items-center px-3 py-1 rounded-full border"
+            style="background-color: var(--accent-soft); border-color: transparent; color: var(--accent);"
+          >
+            Cairo, Egypt · Research &amp; Engineering
+          </span>
+        </div>
+
+        <h1 class="text-hero">
+          {profile.headline}
+        </h1>
+
+        <p class="text-lead max-w-2xl" style="color: var(--ink-muted);">
+          {profile.subheadline}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a
+            href="/projects"
+            class="tap-target inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm no-underline transition-opacity hover:opacity-90"
+            style="background-color: var(--accent); color: var(--accent-contrast);"
+          >
+            <span>Explore Projects</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a
+            href="/visualizers"
+            class="tap-target inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm no-underline border transition-colors"
+            style="background-color: var(--surface); border-color: var(--border-strong); color: var(--ink);"
+          >
+            <span>Interactive Visualizers</span>
+          </a>
+          <a
+            href="/cv"
+            class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm no-underline hover:underline underline-offset-4"
+            style="color: var(--ink-muted);"
+          >
+            <span>CV &amp; Research</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Verified Highlights Strip -->
+      <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-12">
+        {profile.highlights.map((item) => (
+          <div class="card-surface p-4 sm:p-5">
+            <dt class="text-2xl sm:text-[1.65rem] font-bold font-mono" style="color: var(--accent);">
+              {item.value}
+            </dt>
+            <dd class="text-xs sm:text-sm mt-1.5 leading-snug" style="color: var(--ink-muted);">
+              {item.label}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Featured Projects -->
+  <section class="site-container pt-16 sm:pt-20 space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-2">
+        <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--accent);">
+          Selected Work &amp; Research Snapshots
+        </p>
+        <h2 class="text-section">Featured Projects</h2>
+        <p class="text-sm sm:text-base max-w-2xl" style="color: var(--ink-muted);">
+          Spanning ongoing graduation and photonics research (marked as private repositories with verified snapshots),
+          submitted conference work, and open-source wireless &amp; embedded systems.
+        </p>
+      </div>
+      <a
+        href="/projects"
+        class="tap-target inline-flex items-center gap-1.5 text-sm font-semibold no-underline hover:underline underline-offset-4 shrink-0"
+        style="color: var(--accent);"
+      >
+        <span>View all {allProjects.length} projects</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {featuredProjects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </section>
+
+  <!-- Interactive Visualizers Lab Preview -->
+  <section class="site-container pt-16 sm:pt-20 space-y-7">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-2">
+        <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
+          Interactive Engineering Lab
+        </p>
+        <h2 class="text-section">Live Visualizers</h2>
+        <p class="text-sm sm:text-base max-w-2xl" style="color: var(--ink-muted);">
+          Browser-native simulations of my optics, coding theory, and wireless baseband work — built to run smoothly on
+          desktop, tablet, and phone screens.
+        </p>
+      </div>
+      <a
+        href="/visualizers"
+        class="tap-target inline-flex items-center gap-1.5 text-sm font-semibold no-underline hover:underline underline-offset-4 shrink-0"
+        style="color: var(--accent);"
+      >
+        <span>Open Visualizers Lab</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {[
+        {
+          tag: 'Optical Physics',
+          title: 'Wedge-Interferometer Fringe Explorer',
+          desc: 'Sweep glucose concentration, effective reflectance, and parasitic dust diffraction on a live 2D CCD spot and 1D Airy profile.',
+          href: '/visualizers#wedge-interferometer',
+        },
+        {
+          tag: 'Information Theory',
+          title: 'Hamming (7,4) ECC Codec',
+          desc: 'Toggle data bits, inject single or double channel bit-flips, and watch the 3-bit syndrome pinpoint and correct errors in real time.',
+          href: '/visualizers#hamming-ecc',
+        },
+        {
+          tag: 'Wireless SDR',
+          title: '16-QAM Constellation & LO Offset',
+          desc: 'Dial SNR and Local Oscillator phase rotation to observe decision-boundary breakdown and pilot phase derotation.',
+          href: '/visualizers#qam-constellation',
+        },
+      ].map((vis) => (
+        <a
+          href={vis.href}
+          class="card-surface card-interactive p-5 sm:p-6 flex flex-col gap-3 no-underline"
+        >
+          <span
+            class="self-start text-xs font-mono px-2.5 py-0.5 rounded-full"
+            style="background-color: var(--secondary-soft); color: var(--secondary);"
+          >
+            {vis.tag}
+          </span>
+          <h3 class="text-lg font-bold" style="color: var(--ink);">
+            {vis.title}
+          </h3>
+          <p class="text-sm leading-relaxed flex-1" style="color: var(--ink-muted);">
+            {vis.desc}
+          </p>
+          <span class="text-sm font-semibold pt-1" style="color: var(--accent);">
+            Launch visualizer &rarr;
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Research & Experience Snapshot -->
+  <section class="site-container pt-16 sm:pt-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 card-surface p-6 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-bold">Research Experience</h2>
+          <a href="/cv" class="text-xs font-mono no-underline hover:underline" style="color: var(--accent);">
+            Full CV &rarr;
+          </a>
+        </div>
+        <div class="space-y-5">
+          {profile.research.map((item) => (
+            <div class="pb-5 last:pb-0 border-b last:border-b-0 space-y-1.5" style="border-color: var(--border);">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  class="text-[0.7rem] font-mono px-2 py-0.5 rounded-full font-semibold"
+                  style="background-color: var(--accent-soft); color: var(--accent);"
+                >
+                  {item.status}
+                </span>
+                <span class="text-xs font-mono" style="color: var(--ink-subtle);">{item.meta}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold">
+                <a href={`/projects/${item.slug}`} class="no-underline hover:underline underline-offset-4" style="color: var(--ink);">
+                  {item.title}
+                </a>
+              </h3>
+              <p class="text-xs sm:text-sm" style="color: var(--ink-subtle);">{item.venue}</p>
+              <p class="text-sm leading-relaxed" style="color: var(--ink-muted);">{item.bullets[0]}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 card-surface p-6 sm:p-7 space-y-5">
+        <h2 class="text-xl sm:text-2xl font-bold">Industry &amp; Lab Internships</h2>
+        <ul class="space-y-4" role="list">
+          {profile.experience.map((exp) => (
+            <li class="pb-4 last:pb-0 border-b last:border-b-0 space-y-1" style="border-color: var(--border);">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-bold" style="color: var(--ink);">{exp.role}</h3>
+                <span class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.period}</span>
+              </div>
+              <p class="text-xs font-medium" style="color: var(--accent);">{exp.organization}</p>
+              <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">{exp.bullets[0]}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Strip -->
+  <section class="site-container pt-16">
+    <div
+      class="card-surface p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
+      style="background-color: var(--bg-subtle);"
+    >
+      <div class="space-y-1.5 max-w-xl">
+        <h2 class="text-xl sm:text-2xl font-bold">Let&apos;s connect</h2>
+        <p class="text-sm sm:text-base" style="color: var(--ink-muted);">
+          Open to engineering internships, research collaborations, and graduate opportunities in wireless
+          communications, scientific/physics-informed ML, and embedded edge AI.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a
+          href={`mailto:${profile.email}`}
+          class="tap-target inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold no-underline"
+          style="background-color: var(--accent); color: var(--accent-contrast);"
+        >
+          Email Me
+        </a>
+        <a
+          href={profile.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tap-target inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold no-underline border"
+          style="background-color: var(--surface); border-color: var(--border-strong); color: var(--ink);"
+        >
+          LinkedIn &#8599;
+        </a>
+        <a
+          href={profile.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tap-target inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold no-underline border"
+          style="background-color: var(--surface); border-color: var(--border-strong); color: var(--ink);"
+        >
+          GitHub &#8599;
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

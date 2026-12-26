@@ -1,0 +1,179 @@
+/* ==========================================================================
+   Swappable Theme Token Layer — Mohammed Ali Sadek Portfolio
+   --------------------------------------------------------------------------
+   To apply a custom/special theme later:
+   1. Adjust tokens in :root (or add a [data-theme-pack="special"] block below).
+   2. Components reference ONLY semantic tokens (--bg, --surface, --ink,
+      --accent, etc.), so the entire site restyles without touching layouts.
+   ========================================================================== */
+
+:root {
+  /* Light palette raw tokens */
+  --palette-bg-light: #f8f7f4;
+  --palette-bg-subtle-light: #f0eee9;
+  --palette-surface-light: #ffffff;
+  --palette-surface-hover-light: #f4f2ed;
+  --palette-border-light: #dcd8ce;
+  --palette-border-strong-light: #9e988c;
+  --palette-ink-light: #131720;
+  --palette-ink-muted-light: #444c5c;
+  --palette-ink-subtle-light: #5c6577;
+  --palette-accent-light: #0d4fa8;
+  --palette-accent-hover-light: #093b80;
+  --palette-accent-contrast-light: #ffffff;
+  --palette-accent-soft-light: #e7f0fc;
+  --palette-secondary-light: #0b6e78;
+  --palette-secondary-soft-light: #e3f4f6;
+  --palette-private-bg-light: #fdf3e7;
+  --palette-private-ink-light: #8a4b08;
+  --palette-private-border-light: #e6be8a;
+  --palette-success-bg-light: #e7f6ee;
+  --palette-success-ink-light: #11643d;
+  --palette-success-border-light: #9ed7ba;
+  --palette-grid-light: rgba(19, 23, 32, 0.055);
+  --palette-shadow-light: 0 1px 2px rgba(19, 23, 32, 0.05), 0 8px 24px rgba(19, 23, 32, 0.04);
+
+  /* Dark palette raw tokens */
+  --palette-bg-dark: #0b0f17;
+  --palette-bg-subtle-dark: #101623;
+  --palette-surface-dark: #141c2c;
+  --palette-surface-hover-dark: #1a2438;
+  --palette-border-dark: #253149;
+  --palette-border-strong-dark: #4f648a;
+  --palette-ink-dark: #edf2fb;
+  --palette-ink-muted-dark: #b2bfd4;
+  --palette-ink-subtle-dark: #8e9eb8;
+  --palette-accent-dark: #7cc8ff;
+  --palette-accent-hover-dark: #a6daff;
+  --palette-accent-contrast-dark: #06101c;
+  --palette-accent-soft-dark: #142842;
+  --palette-secondary-dark: #38d3c4;
+  --palette-secondary-soft-dark: #102d32;
+  --palette-private-bg-dark: #2a1e10;
+  --palette-private-ink-dark: #f7be6d;
+  --palette-private-border-dark: #6b491c;
+  --palette-success-bg-dark: #102a1f;
+  --palette-success-ink-dark: #6ee7b7;
+  --palette-success-border-dark: #1e593f;
+  --palette-grid-dark: rgba(237, 242, 251, 0.045);
+  --palette-shadow-dark: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(0, 0, 0, 0.32);
+
+  /* Fallback defaults for browsers without light-dark() */
+  --bg: var(--palette-bg-light);
+  --bg-subtle: var(--palette-bg-subtle-light);
+  --surface: var(--palette-surface-light);
+  --surface-hover: var(--palette-surface-hover-light);
+  --border: var(--palette-border-light);
+  --border-strong: var(--palette-border-strong-light);
+  --ink: var(--palette-ink-light);
+  --ink-muted: var(--palette-ink-muted-light);
+  --ink-subtle: var(--palette-ink-subtle-light);
+  --accent: var(--palette-accent-light);
+  --accent-hover: var(--palette-accent-hover-light);
+  --accent-contrast: var(--palette-accent-contrast-light);
+  --accent-soft: var(--palette-accent-soft-light);
+  --secondary: var(--palette-secondary-light);
+  --secondary-soft: var(--palette-secondary-soft-light);
+  --private-bg: var(--palette-private-bg-light);
+  --private-ink: var(--palette-private-ink-light);
+  --private-border: var(--palette-private-border-light);
+  --success-bg: var(--palette-success-bg-light);
+  --success-ink: var(--palette-success-ink-light);
+  --success-border: var(--palette-success-border-light);
+  --grid-line: var(--palette-grid-light);
+  --shadow-card: var(--palette-shadow-light);
+
+  /* Typography & layout geometry tokens */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 9999px;
+  --container-max: 72rem;
+  --header-height: 4.25rem;
+
+  /* Follow system preference by default; mirror <meta name="color-scheme"> override */
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --bg: var(--palette-bg-dark);
+    --bg-subtle: var(--palette-bg-subtle-dark);
+    --surface: var(--palette-surface-dark);
+    --surface-hover: var(--palette-surface-hover-dark);
+    --border: var(--palette-border-dark);
+    --border-strong: var(--palette-border-strong-dark);
+    --ink: var(--palette-ink-dark);
+    --ink-muted: var(--palette-ink-muted-dark);
+    --ink-subtle: var(--palette-ink-subtle-dark);
+    --accent: var(--palette-accent-dark);
+    --accent-hover: var(--palette-accent-hover-dark);
+    --accent-contrast: var(--palette-accent-contrast-dark);
+    --accent-soft: var(--palette-accent-soft-dark);
+    --secondary: var(--palette-secondary-dark);
+    --secondary-soft: var(--palette-secondary-soft-dark);
+    --private-bg: var(--palette-private-bg-dark);
+    --private-ink: var(--palette-private-ink-dark);
+    --private-border: var(--palette-private-border-dark);
+    --success-bg: var(--palette-success-bg-dark);
+    --success-ink: var(--palette-success-ink-dark);
+    --success-border: var(--palette-success-border-dark);
+    --grid-line: var(--palette-grid-dark);
+    --shadow-card: var(--palette-shadow-dark);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --shadow-card: var(--palette-shadow-dark);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  --shadow-card: var(--palette-shadow-light);
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(var(--palette-bg-light), var(--palette-bg-dark));
+    --bg-subtle: light-dark(var(--palette-bg-subtle-light), var(--palette-bg-subtle-dark));
+    --surface: light-dark(var(--palette-surface-light), var(--palette-surface-dark));
+    --surface-hover: light-dark(var(--palette-surface-hover-light), var(--palette-surface-hover-dark));
+    --border: light-dark(var(--palette-border-light), var(--palette-border-dark));
+    --border-strong: light-dark(var(--palette-border-strong-light), var(--palette-border-strong-dark));
+    --ink: light-dark(var(--palette-ink-light), var(--palette-ink-dark));
+    --ink-muted: light-dark(var(--palette-ink-muted-light), var(--palette-ink-muted-dark));
+    --ink-subtle: light-dark(var(--palette-ink-subtle-light), var(--palette-ink-subtle-dark));
+    --accent: light-dark(var(--palette-accent-light), var(--palette-accent-dark));
+    --accent-hover: light-dark(var(--palette-accent-hover-light), var(--palette-accent-hover-dark));
+    --accent-contrast: light-dark(var(--palette-accent-contrast-light), var(--palette-accent-contrast-dark));
+    --accent-soft: light-dark(var(--palette-accent-soft-light), var(--palette-accent-soft-dark));
+    --secondary: light-dark(var(--palette-secondary-light), var(--palette-secondary-dark));
+    --secondary-soft: light-dark(var(--palette-secondary-soft-light), var(--palette-secondary-soft-dark));
+    --private-bg: light-dark(var(--palette-private-bg-light), var(--palette-private-bg-dark));
+    --private-ink: light-dark(var(--palette-private-ink-light), var(--palette-private-ink-dark));
+    --private-border: light-dark(var(--palette-private-border-light), var(--palette-private-border-dark));
+    --success-bg: light-dark(var(--palette-success-bg-light), var(--palette-success-bg-dark));
+    --success-ink: light-dark(var(--palette-success-ink-light), var(--palette-success-ink-dark));
+    --success-border: light-dark(var(--palette-success-border-light), var(--palette-success-border-dark));
+    --grid-line: light-dark(var(--palette-grid-light), var(--palette-grid-dark));
+  }
+}
+
+/* Extension slot for future custom theme pack (activate via data-theme-pack="custom") */
+/*
+:root[data-theme-pack="custom"] {
+  --accent: ...;
+  --bg: ...;
+}
+*/

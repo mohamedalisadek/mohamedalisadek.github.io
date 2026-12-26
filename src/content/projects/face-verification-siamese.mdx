@@ -1,0 +1,40 @@
+---
+title: "Siamese Networks for Open-Set One-Shot Face Verification on LFW"
+shortTitle: "One-Shot Face Verification (Siamese Networks)"
+summary: "TensorFlow metric-learning study on LFW comparing a custom 4-block CNN against two-phase fine-tuned EfficientNet-B0 under custom Contrastive Loss and Triplet Loss written from scratch — reaching 88.97% open-set accuracy."
+category: "Deep Learning & CV"
+status: "Completed"
+date: "2025"
+order: 10
+featured: false
+visibility: "public"
+repoUrl: "https://github.com/mohamedalisadek/Face-Verification-and-Indentification"
+tags: ["TensorFlow", "Siamese Networks", "Triplet Loss", "Contrastive Loss", "EfficientNet-B0", "Metric Learning"]
+metrics:
+  - label: "Best Accuracy"
+    value: "88.97% (Open-Set)"
+  - label: "Embedding Space"
+    value: "128-D L2-Norm"
+  - label: "Backbones"
+    value: "Custom CNN vs EffNet-B0"
+  - label: "Custom Losses"
+    value: "Contrastive & Triplet"
+role: "Sole Author"
+---
+
+## Open-Set Metric Learning Comparison
+
+Evaluated four Siamese Network configurations on **Labeled Faces in the Wild (LFW)** under a strict **person-level 70/20/10 open-set split** (zero identity overlap between train and test), projecting faces onto a 128-dimensional L2-normalized hypersphere with both loss functions implemented from scratch in TensorFlow:
+
+| Configuration | Open-Set Test Accuracy | Test Loss |
+| :--- | :---: | :---: |
+| Custom CNN + Contrastive Loss ($M = 1.0$) | `78.77%` | `0.1491` |
+| Custom CNN + Triplet Loss ($\alpha = 0.5$) | `87.05%` | `0.1744` |
+| EfficientNet-B0 + Contrastive Loss | `80.43%` | `0.1355` |
+| **EfficientNet-B0 + Triplet Loss** | **`88.97%`** | **`0.1588`** |
+
+## Key Design Decisions
+
+- **True Euclidean Distance for Triplet Loss:** Used non-squared Euclidean distance on L2-normalized embeddings to prevent vanishing gradients near the unit hypersphere poles.
+- **Two-Phase Transfer Learning:** Warmed up the 128-D embedding head for 20 epochs (`LR = 3e-4`) before selectively unfreezing the top 50 EfficientNet-B0 layers at `LR = 1e-5` to prevent catastrophic forgetting.
+- **Domain-Aware Augmentation:** Applied crop, flip, brightness, contrast, and light Gaussian noise while intentionally excluding color jitter so skin tone remained a valid biometric cue.

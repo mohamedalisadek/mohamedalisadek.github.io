@@ -1,0 +1,42 @@
+---
+title: "DSP Audio Filtering, Spectral Estimation & RF/Robotics Engineering Work"
+shortTitle: "DSP Spectral Filtering, UWB Patch Antenna & Solar Robot"
+summary: "Collection of applied signal processing, RF electromagnetic reproduction (4.5 GHz FR-4 UWB patch antenna in CST), and YOLOv8 autonomous solar-panel cleaning robot deployment on Raspberry Pi."
+category: "Embedded & Edge AI"
+status: "Completed"
+date: "2025 – 2026"
+order: 11
+featured: false
+visibility: "public"
+repoUrl: "https://github.com/mohamedalisadek/dsp-audio-filtering-spectral-estimation"
+secondaryRepoUrl: "https://github.com/rashadmohamedr/SolarCleanerRobot"
+secondaryRepoLabel: "Solar Cleaner Robot Repo"
+tags: ["MATLAB DSP", "Welch PSD", "FIR Filters", "CST Studio", "YOLOv8", "Raspberry Pi"]
+metrics:
+  - label: "UWB Patch Antenna"
+    value: "4.5 GHz FR-4 (CST)"
+  - label: "Robot Vision"
+    value: "Dual YOLOv8 on RPi"
+  - label: "DSP Filter Design"
+    value: "FIR + Welch PSD"
+  - label: "ECC Codec Demo"
+    value: "Hamming (7,4)"
+liveVisualizerSlug: "hamming-ecc"
+role: "DSP, RF Simulation & Robotics Vision"
+---
+
+## Applied Engineering Highlights
+
+### 1. FIR Digital Filtering & Welch Spectral Estimation (`MATLAB`)
+Designed narrowband interference suppression filters for noisy audio signals using **Welch power spectral density estimation** and a structured engineering decision matrix comparing FIR window/equiripple trade-offs (transition width, stopband attenuation, group delay).
+
+### 2. Solar-Panel Cleaning Robot — Hardware Repair & Dual YOLOv8 Vision (`Raspberry Pi`)
+During a Summer 2026 Robotics & Computer Vision internship at Zewail City (supervised by **Prof. Ahmed Alsayed**):
+- Repaired wheel assembly and motor-driver electronics to restore autonomous mobility.
+- Deployed **two live YOLOv8 models** on a Raspberry Pi processing USB camera frames — one guiding panel edge/lane navigation and a second detecting dust accumulation and electrical hotspots/damage.
+
+### 3. UWB Microstrip Patch Antenna Reproduction Study (`CST Studio Suite`)
+Reproduced a published **4.5 GHz FR-4 microstrip patch antenna**, validating return loss ($S_{11}$), VSWR, impedance bandwidth, realized gain, and radiation directivity.
+
+### 4. Error-Correcting Code Visualization
+Try the interactive **[Hamming (7,4) Error-Correcting Code Visualizer](/visualizers#hamming-ecc)** inspired by my Information Theory & Coding work (`Error-correcting-code-visualizer`, private repo).

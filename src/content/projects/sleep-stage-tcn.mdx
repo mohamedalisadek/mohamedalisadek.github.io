@@ -1,0 +1,46 @@
+---
+title: "Automatic Sleep Stage Classification from Single-Channel EEG with Causal TCNs"
+shortTitle: "EEG Sleep Stage Classification (Causal Dilated TCN)"
+summary: "TensorFlow Temporal Convolutional Network with exponentially dilated causal convolutions and alpha-weighted focal loss on single-channel Sleep-EDF Expanded EEG — achieving 95.23% accuracy and 0.86 macro F1."
+category: "Deep Learning & CV"
+status: "Completed"
+date: "2025"
+order: 8
+featured: false
+visibility: "public"
+repoUrl: "https://github.com/mohamedalisadek/Sleep-Stage-Classification-using-Temporal-Convolutional-Networks"
+tags: ["TensorFlow", "TCN", "EEG Signal Processing", "Focal Loss", "MNE", "Biomedical AI"]
+metrics:
+  - label: "Test Accuracy"
+    value: "95.23%"
+  - label: "Macro F1"
+    value: "0.86"
+  - label: "Parameters"
+    value: "~350K"
+  - label: "Receptive Field"
+    value: "~2.4 s (238 steps)"
+role: "Sole Author"
+---
+
+## Architecture & Imbalance-Aware Training
+
+Automated sleep scoring classifies 30-second single-channel (`Fpz-Cz`) EEG epochs into five AASM clinical stages (`Wake`, `N1`, `N2`, `N3`, `REM`). Because **70.7%** of Sleep-EDF Expanded epochs are `Wake` while transitional `N1` makes up only **3.1%**, standard cross-entropy collapses minority recall.
+
+- **Signal Preprocessing:** 4th-order zero-phase Butterworth bandpass filter (`0.5–40 Hz`) retaining diagnostic delta, theta, alpha, sigma, and beta EEG bands, followed by per-epoch z-score normalization.
+- **Causal Dilated TCN (~350K params):** Four residual TCN blocks with exponentially growing dilation rates (`d = 1, 2, 4, 8`) expanding the causal receptive field to ~238 samples (`~2.4 s`) — wide enough to resolve K-complexes and sleep spindles without peeking at future samples.
+- **Custom Focal Loss ($\gamma = 3$):** Implemented from scratch with balanced per-class $\alpha_t$ weights (`Wake: 0.093` up to `N1: 2.146`) to suppress easy Wake gradients and concentrate capacity on `N1/N2` and `N2/N3` transitions:
+
+$$
+\mathcal{L}_{\text{focal}} = -\alpha_t (1 - p_t)^{\gamma} \log(p_t)
+$$
+
+## Per-Stage Evaluation (Test Set, 818 Epochs)
+
+| Sleep Stage | Precision | Recall | F1-Score | Support |
+| :--- | :---: | :---: | :---: | :---: |
+| **Wake** | 1.00 | 0.98 | **0.99** | 578 |
+| **N1** | 0.53 | 0.80 | **0.63** | 25 |
+| **N2** | 0.96 | 0.84 | **0.90** | 122 |
+| **N3** | 0.78 | 1.00 | **0.88** | 49 |
+| **REM** | 0.95 | 0.89 | **0.92** | 44 |
+| **Macro Avg** | **0.84** | **0.90** | **0.86** | **818** |

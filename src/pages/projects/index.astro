@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const categories = [
+  'All',
+  'Research & Photonics',
+  'Wireless & DSP',
+  'Embedded & Edge AI',
+  'Deep Learning & CV',
+] as const;
+---
+
+<BaseLayout
+  title="Projects"
+  description="Engineering and research portfolio across wireless communications, photonics surrogates, embedded edge AI, and deep learning."
+>
+  <section class="engineering-grid border-b" style="border-color: var(--border);">
+    <div class="site-container py-12 sm:py-16 space-y-4">
+      <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--accent);">
+        Portfolio Index · {projects.length} Case Studies
+      </p>
+      <h1 class="text-hero">Engineering &amp; Research Projects</h1>
+      <p class="text-lead max-w-2xl" style="color: var(--ink-muted);">
+        Public repositories, hardware deployments, and verified technical snapshots from active private research and
+        graduation repositories.
+      </p>
+
+      <!-- Domain Filter Controls -->
+      <div class="flex flex-wrap gap-2 pt-3" role="group" aria-label="Filter projects by domain">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            data-filter={cat}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class="project-filter-btn tap-target px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium cursor-pointer transition-colors"
+            style={
+              idx === 0
+                ? 'background-color: var(--accent); color: var(--accent-contrast); border-color: var(--accent);'
+                : 'background-color: var(--surface); color: var(--ink-muted); border-color: var(--border);'
+            }
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+      <p id="filter-status" class="text-xs font-mono" style="color: var(--ink-subtle);" aria-live="polite">
+        Showing all {projects.length} projects
+      </p>
+    </div>
+  </section>
+
+  <section class="site-container py-12">
+    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {projects.map((project) => (
+        <div class="project-item" data-category={project.data.category}>
+          <ProjectCard project={project} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.project-filter-btn'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.project-item'));
+    const status = document.getElementById('filter-status');
+
+    const setActive = (selected: string) => {
+      let visibleCount = 0;
+
+      for (const item of items) {
+        const match = selected === 'All' || item.dataset.category === selected;
+        item.hidden = !match;
+        if (match) visibleCount++;
+      }
+
+      for (const btn of buttons) {
+        const isCurrent = btn.dataset.filter === selected;
+        btn.setAttribute('aria-pressed', String(isCurrent));
+        if (isCurrent) {
+          btn.style.backgroundColor = 'var(--accent)';
+          btn.style.color = 'var(--accent-contrast)';
+          btn.style.borderColor = 'var(--accent)';
+        } else {
+          btn.style.backgroundColor = 'var(--surface)';
+          btn.style.color = 'var(--ink-muted)';
+          btn.style.borderColor = 'var(--border)';
+        }
+      }
+
+      if (status) {
+        status.textContent =
+          selected === 'All'
+            ? `Showing all ${visibleCount} projects`
+            : `Showing ${visibleCount} project${visibleCount === 1 ? '' : 's'} in ${selected}`;
+      }
+    };
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => setActive(btn.dataset.filter ?? 'All'));
+    }
+  </script>
+</BaseLayout>

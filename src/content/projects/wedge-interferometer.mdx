@@ -1,0 +1,76 @@
+---
+title: "Deep-Learning Interpretation of Opto-Fluidic Wedge Interferometry"
+shortTitle: "Opto-Fluidic Wedge Interferometer Simulator & AI Model"
+summary: "First-principles Fabry–Pérot cavity forward simulator (v1→v3), Fraunhofer parasitic diffraction engine, pixel-wise supervision masks, and computer-vision liquid refractive-index estimation from CCD fringe frames."
+category: "Research & Photonics"
+status: "Ongoing"
+date: "Jul 2026 – Present"
+order: 2
+featured: true
+visibility: "private"
+repoUrl: "https://github.com/mohamedalisadek/wedge-interferometer-sim"
+secondaryRepoUrl: "https://github.com/mohamedalisadek/Optofluidic-Refractometer-AI-Model"
+secondaryRepoLabel: "AI Model Repo (Private)"
+liveVisualizerSlug: "wedge-interferometer"
+tags: ["Optical Physics", "Python", "Fabry-Perot", "Fraunhofer Diffraction", "Synthetic Data", "Computer Vision"]
+metrics:
+  - label: "Fringe Period Match"
+    value: "25.57 vs 25.48 px"
+  - label: "Full-Spot 1D RMSE"
+    value: "0.0377 (v2)"
+  - label: "Synthetic Pairs"
+    value: "10,000 (D1–D3)"
+  - label: "Detection Limit"
+    value: "8.7×10⁻⁵ RIU"
+coverImage: "/images/snapshots/wedge-parasitic-stages.png"
+coverAlt: "Progressive v3 optical simulator stages (pure baseline, aperture rings, particles, scratches, severe) compared directly against a real Zeiss CCD glucose interferogram."
+coverCaption: "Snapshot from the private wedge-interferometer-sim repository comparing progressive Fraunhofer parasitic diffraction stages against a real experimental glucose CCD capture."
+role: "Research Intern · Optical Modeling, Synthetic Dataset Pipeline & Vision Estimator"
+advisor: "Supervised by Prof. Noha Gaber · Zewail City"
+---
+
+> **Repository visibility:** Both companion repositories (`wedge-interferometer-sim` and `Optofluidic-Refractometer-AI-Model`) are currently **private** as part of an ongoing faculty-supervised research internship at Zewail City. Verified physics derivations and visual snapshots are shared below.
+
+## Physical & Mathematical Formulation
+
+In a compact volume-refractometry wedge interferometer, two semitransparent aluminum-coated mirrors enclose a tapered PDMS liquid channel of thickness $\ell(x) = d + S x$ illuminated by a collimated $\lambda = 532\text{ nm}$ laser beam. Multiple internal reflections form spatial interference fringes directly imaged on a CCD camera ($p = 2.2\ \mu\text{m/px}$) without requiring a spectrometer.
+
+The round-trip optical phase and ideal Airy transmission profile coupled with the Gaussian laser beam envelope are governed by:
+
+$$
+\varphi(x; n_s) = \frac{4\pi n_s}{\lambda}(d + Sx)\cos\theta, \qquad T_{\text{ideal}}(\varphi) = \frac{(1 - r)^2}{1 + r^2 - 2r\cos\varphi}
+$$
+
+$$
+\frac{\delta n_s}{\delta x} = -\frac{n_s S}{d + S x}, \qquad h_{\text{px}} = \frac{\lambda}{2 n_s S p \cos\theta}
+$$
+
+For the calibrated active cavity ($d = 4220\ \mu\text{m}$, $S = 0.003547$, $\alpha \approx 0.2032^\circ$, DI-water $n_w = 1.3330$), the theoretical fringe spacing is **$h_{\text{px}} = 25.57\text{ px}$**, closely matching the **`25.48 px`** measured directly from experimental Zeiss AxioCam ERc5s captures.
+
+## Progressive Simulators (`v1 → v2 → v3`)
+
+1. **`v1` — Ideal Parallel-Plate Airy Model:** Validates analytical fringe spacing ($r = 0.85$, $\mathcal{F} \approx 19.31$, $\text{FWHM} = 1.32\text{ px}$) and linear phase shift under refractive index perturbations.
+2. **`v2` — Calibrated Physical Baseline:** Models lateral beam walk-off ($x_m \approx 2 d S \cdot m(m+1)$) and partial coherence through effective reflectance **$r_{\text{eff}} = 0.28$** and fringe visibility **$\eta = 0.49$**, plus sub-pixel integration, correlated laser speckle, and shot/read noise — cutting full-spot 1D RMSE against real `water--01.jpg` from `0.0476` down to **`0.0377`**.
+3. **`v3` — Fraunhofer Parasitic Diffraction & Supervision Masks:** Injects physically realistic optical artifacts inside the Gaussian spot — off-axis aperture Airy (`jinc`) rings, Babinet circular dust/bubble particles (including dynamic particles moving `25–90 px` between Reference and Sample frames), and rectangular `sinc` scratches — while outputting pixel-wise parasitic severity masks $M(x, y) \in [0, 1]$ and 2D Fourier quality metrics (`PCR`, `maxP`).
+
+<figure>
+  <img src="/images/snapshots/wedge-parasitic-stages.png" alt="Stage 0 through Stage 4 optical diffraction progression compared with real CCD glucose frame in both raw RGB and flattened views" />
+  <figcaption><code>fig5_3_v3_progression_stages.png</code>: Stage 0 (clean calibrated v2) through Stage 4 (severe parasites) compared directly against a real experimental 0.15% glucose CCD capture in both raw RGB and Gaussian-flattened views.</figcaption>
+</figure>
+
+## Supervision Masks & Deterministic Dataset Pipeline (`D1`, `D2`, `D3`)
+
+To train deep computer-vision estimators resilient to optical contamination, the multiprocessing dataset generator produces deterministic 50-stratum datasets over $\Delta n_s \in [0, 1.05 \times 10^{-3}]\text{ RIU}$ (`0–0.75%` glucose, `0–28.77 px` shift, including `11.0%` phase-wrapped pairs):
+
+| Dataset Split (`512 × 256` Spot 2 ROI) | Pairs (Train / Val) | Content | Realized `PCR` (mean) |
+| :--- | :---: | :--- | :---: |
+| **`D1_Clean_v2`** | 5,000 (4,000 / 1,000) | Calibrated Reference + Sample RGB frames (no parasites) | `0.196` |
+| **`D2_Parasites_NoMask`** | 5,000 (4,000 / 1,000) | Mild / Moderate / Severe Fraunhofer parasites + dynamic particles | `0.609 – 2.339` |
+| **`D3_Parasites_WithMask`** | 5,000 (4,000 / 1,000) | Per-frame 8-bit lossless supervision masks `M_ref`, `M_sam` linked to `D2` | Matches `D2` |
+
+<figure>
+  <img src="/images/snapshots/wedge-supervision-masks.png" alt="Reference and sample interferograms alongside exponential trust weight curve and per-frame parasitic supervision masks" />
+  <figcaption><code>fig7_1_masks_and_weighting.png</code>: Reference vs. 0.15% glucose sample frames, exponential reliability weight $w = e^{-5M}$, per-frame parasitic masks $M_{\text{ref}}$ and $M_{\text{sam}}$, and dynamic particle displacement $|M_{\text{sam}} - M_{\text{ref}}|$.</figcaption>
+</figure>
+
+Try the interactive physics model directly in the **[Wedge-Interferometer Fringe Explorer](/visualizers#wedge-interferometer)**.

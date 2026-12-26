@@ -1,0 +1,56 @@
+---
+title: "KAN, Mixture-of-Experts & PINN Surrogates for Silicon Mach-Zehnder Modulators"
+shortTitle: "KAN & MoE Surrogates for Silicon Mach-Zehnder Modulators"
+summary: "Co-authored conference submission (IICC / ICEENG 2027) benchmarking parameter-matched KAN, MoE-KAN, and PINN surrogates in JAX/Flax & PyTorch across 9,614 photonic devices — cutting test error by 67% vs. MLP."
+category: "Research & Photonics"
+status: "Submitted Paper"
+date: "2026 – 2027"
+order: 3
+featured: true
+visibility: "public"
+repoUrl: "https://github.com/mohamedalisadek/MZM-PINN"
+tags: ["JAX / Flax", "PyTorch", "KAN", "Mixture-of-Experts", "PINNs", "Silicon Photonics"]
+metrics:
+  - label: "MoE-KAN Error Drop"
+    value: "-67% vs MLP"
+  - label: "Standalone KAN Drop"
+    value: "-65% vs MLP"
+  - label: "Data Efficiency"
+    value: "481 > 7,691 MLP"
+  - label: "Matched Budget"
+    value: "~336K Params"
+role: "Co-Author (2 of 3) · Surrogate Modeling & Benchmarking"
+advisor: "S. A. Rezk, M. A. Sadek, and M. Abdelaziz · Submitted to IICC / ICEENG 2027"
+---
+
+## Publication Context
+
+> **S. A. Rezk, M. A. Sadek, and M. Abdelaziz**, *"Kolmogorov-Arnold and Mixture-of-Experts Surrogates for Silicon Mach-Zehnder Modulators"*, submitted to the **2027 International Conference for Innovations in Intelligent Computing and Cybersecurity (IICC)**, part of **ICEENG 2027**.
+
+Designing silicon photonic **Mach-Zehnder Modulators (MZMs)** requires costly finite-element and electromagnetic simulations across an 8-dimensional geometric and electrical design space (`PN_offset`, `Bias_V`, `Core_width`, `P+_width`, `N+_width`, `P_width`, `N_width`, `Phase_length` $L$) to predict three coupled electro-optic figures of merit: **3 dB bandwidth ($\text{BW}_{3\text{dB}}$)**, **insertion loss ($\text{IL}$)**, and **half-wave voltage ($V_\pi$)**.
+
+## Key Research Findings (JAX / Flax Parameter-Matched Study)
+
+Conducted a strictly parameter-matched benchmark (~336K parameters) across **9,614 simulated MZM devices** against a state-of-the-art MLP baseline:
+
+- **67% Lower Test Error (MoE-KAN):** Combining Mixture-of-Experts routing with Kolmogorov-Arnold Network spline activations reduced test error by **67%** relative to the matched MLP.
+- **65% Lower Test Error (Standalone KAN):** Even without gating, standalone KAN surrogates achieved a **65%** reduction in test error at equal parameter count.
+- **16× Data Efficiency Breakthrough:** An MoE-KAN trained on only **481 device samples** outperformed the baseline MLP trained on the entire **7,691-sample** training split — dramatically cutting expensive EM simulation budgets during inverse photonic design.
+
+## Physics-Informed Neural Network (PINN) Extension
+
+In the companion open-source repository (`MZM-PINN`), we also formulated physics-informed soft constraints enforced via automatic differentiation (PyTorch autograd & JAX/Equinox forward-mode AD) and tuned with Optuna Bayesian optimization:
+
+$$
+\frac{\partial \text{BW}_{3\text{dB}}}{\partial L} \le 0, \qquad
+\frac{\partial \text{IL}}{\partial L} \ge 0, \qquad
+\frac{\partial (V_\pi \cdot L)}{\partial L} \approx 0, \qquad
+\left\|\frac{\partial^2 \text{BW}_{3\text{dB}}}{\partial L^2}\right\| \text{ smooth}
+$$
+
+| PINN Hyperparameter (Optuna TPE) | Optimal Weight |
+| :--- | :---: |
+| Bandwidth monotonicity ($\lambda_{\text{BW}_\text{mon}}$) | `0.900` |
+| Insertion loss monotonicity ($\lambda_{\text{IL}_\text{mon}}$) | `0.300` |
+| $V_\pi L$ conservation ($\lambda_{V_\pi L}$) | `0.005` |
+| Second-derivative smoothness ($\lambda_{\text{smooth}}$) | `0.100` |

@@ -1,0 +1,34 @@
+---
+title: "16-QAM Image Transceiver over USRP NI-2920 Software-Defined Radio"
+shortTitle: "16-QAM Image Transceiver over USRP SDR"
+summary: "Built a 16-QAM image transceiver in MATLAB over AWGN, Rician, and Rayleigh channels with Zero-Forcing equalization, then deployed over-the-air at 450 MHz on USRP NI-2920 hardware via LabVIEW."
+category: "Wireless & DSP"
+status: "Completed"
+date: "June 2025"
+order: 9
+featured: false
+visibility: "hardware"
+liveVisualizerSlug: "qam-constellation"
+tags: ["MATLAB", "LabVIEW", "USRP NI-2920", "16-QAM", "Zero-Forcing", "SDR", "450 MHz"]
+metrics:
+  - label: "Carrier Frequency"
+    value: "450 MHz OTA"
+  - label: "Validated SNR"
+    value: "Down to 18 dB"
+  - label: "Channel Models"
+    value: "AWGN · Rician · Rayleigh"
+  - label: "Hardware"
+    value: "USRP NI-2920"
+role: "SDR Transceiver Design, Channel Modeling & Hardware Debug"
+advisor: "Digital & Wireless Communication · Zewail City"
+---
+
+## Simulation & Over-the-Air SDR Implementation
+
+This project bridged analytical digital communication theory with real RF hardware deployment:
+
+- **MATLAB Physical-Layer Simulation:** Designed a complete 16-QAM Gray-coded image transmission chain evaluated across **AWGN**, **Rician**, and **Rayleigh** flat-fading channels with **Zero-Forcing (ZF)** equalization. Simulated Bit Error Rate (BER) curves closely tracked theoretical 16-QAM analytical bounds across the SNR sweep.
+- **USRP NI-2920 Deployment at 450 MHz:** Ported the baseband transceiver into **LabVIEW** for real over-the-air RF transmission between USRP NI-2920 nodes at `450 MHz`.
+- **Hardware Impairment Diagnosis:** Identified a demodulation breakdown caused by combined **Local Oscillator (LO) frequency/phase offset** and low-SNR constellation rotation, validating the equalized recovery chain in simulation down to **`18 dB` SNR**.
+
+Explore how SNR and carrier LO phase rotation distort 16-QAM decision regions in the **[16-QAM Constellation & Channel Visualizer](/visualizers#qam-constellation)**.

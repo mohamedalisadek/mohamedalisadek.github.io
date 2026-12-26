@@ -1,0 +1,58 @@
+---
+title: "Uncertainty-Aware Indoor Wi-Fi Coverage Prediction & AP Placement"
+shortTitle: "Uncertainty-Aware Indoor Wi-Fi Planner (Graduation Project)"
+summary: "Leading a 5-person team building an open-source indoor Wi-Fi planner on Sionna RT ray tracing, a fast neural surrogate with per-prediction uncertainty (dB), and multi-objective Bayesian AP placement optimization."
+category: "Wireless & DSP"
+status: "Graduation Project"
+date: "2026 – Present"
+order: 1
+featured: true
+visibility: "private"
+repoUrl: "https://github.com/MemoXk/wifi-planner"
+tags: ["Sionna RT", "PyTorch", "ONNX Runtime", "BoTorch", "NSGA-II", "FastAPI", "React"]
+metrics:
+  - label: "Team Role"
+    value: "Team Lead (5)"
+  - label: "Engines"
+    value: "Formula · RT · Surrogate"
+  - label: "Uncertainty"
+    value: "Per-pixel error (dB)"
+  - label: "Deployment"
+    value: "Windows Desktop App"
+coverImage: "/images/snapshots/wifi-planner-architecture.png"
+coverAlt: "System architecture diagram of the Wi-Fi AP placement Windows desktop application showing PyWebView React UI, FastAPI backend, SQLite job workers, and Formula/Sionna RT/Surrogate engines."
+coverCaption: "System snapshot from the private graduation project repository: PyWebView + React UI communicating with FastAPI workers across a unified path_gain(floor, APs) engine interface."
+role: "Team Lead · 2D Coverage Model & Training-Data Pipeline"
+advisor: "Supervised by Dr. Mahmoud Abdelaziz · Zewail City"
+---
+
+> **Repository visibility:** This graduation project repository (`MemoXk/wifi-planner`) is currently **private** while active development and thesis evaluation are underway. Architecture and design snapshots are presented here for review.
+
+## Overview
+
+Accurate indoor Wi-Fi access-point (AP) placement typically forces engineers to choose between fast empirical wall-loss heuristics (inaccurate in complex multipath geometry) and full electromagnetic ray tracing (physically faithful, yet far too slow for interactive layout search and optimization).
+
+Our graduation project resolves this tradeoff through a **three-phase Windows desktop application** backed by a unified propagation-engine interface (`path_gain(floor, APs) → radio maps`):
+
+| Phase | Capability Delivered | Core Engine |
+| :--- | :--- | :--- |
+| **Phase 1 — App + Ray Tracer** | Import floorplans, inspect geometry overlays, place APs interactively, generate formula & Sionna RT coverage heatmaps, and compute three coverage scores with error bars | NumPy wall-loss formula + **Sionna RT 2.2** (GPU) |
+| **Phase 2 — Learned Surrogate** | Neural surrogate becomes the default engine for instant maps on any PC (via ONNX Runtime), while Sionna RT remains available as an on-demand **Verify** engine | **PyTorch → ONNX** surrogate with per-prediction error estimate (dB) |
+| **Phase 3 — Optimization** | Automated layout search balancing coverage, dead-zone risk, and AP count via multi-objective Bayesian Optimization vs. NSGA-II, greedy, random, and grid baselines | **BoTorch** + **pymoo** (NSGA-II) |
+
+## My Responsibilities
+
+- **Team Leadership:** Leading a five-person engineering team across propagation modeling, dataset generation, ML surrogate training, backend workers, and desktop UI integration.
+- **2D Coverage Modeling & Data Pipeline:** Co-owning the 2D indoor propagation coverage model and reproducible Sionna RT training-data generation pipeline used to train and benchmark the neural surrogate.
+- **Uncertainty-Aware Surrogate Direction:** Designing stochastic surrogate modeling so each predicted radio map carries a calibrated per-prediction uncertainty estimate (in dB) that informs downstream Bayesian acquisition functions.
+
+## Software & Worker Architecture
+
+<figure>
+  <img src="/images/snapshots/wifi-planner-architecture.png" alt="Wi-Fi AP placement desktop application architecture with PyWebView, React, FastAPI, SQLite, and modular RT/eval/opt/train workers" />
+  <figcaption>Snapshot from <code>docs/architecture/Architecture_PyWebView.png</code>: decoupled FastAPI backend with dedicated ray-tracing, evaluation, optimization, and training workers behind a single engine contract.</figcaption>
+</figure>
+
+- **Desktop Frontend:** React + TypeScript UI hosted inside a lightweight **PyWebView (WebView2)** native Windows window featuring a Konva floorplan editor, 2D heatmap + Three.js 3D view, Plotly.js score plots with error bars, and live Pareto front inspection.
+- **Backend & Job Orchestration:** Python 3.12 **FastAPI + Pydantic** service with OpenAPI-generated TypeScript clients, WebSocket progress streaming, SQLite job queue, and compressed `.npz` radio-map storage.
+- **Modular Worker Pool:** Isolated `rt-worker` (Sionna RT GPU verification & label generation), `eval-worker` (occupancy/crowd link scoring with standard error), `train-worker` (PyTorch to ONNX export), and `opt-worker` (BoTorch & pymoo optimization).

@@ -1,0 +1,42 @@
+---
+title: "Nine-Class PCB Defect Classification: Classical vs. Custom Residual CNN vs. EfficientNet-B0"
+shortTitle: "9-Class PCB Defect Classification (DsPCBSD+)"
+summary: "Controlled three-way benchmark comparing 2,099-dim HOG/LBP + XGBoost, a 1.3M-parameter custom residual CNN, and fully fine-tuned EfficientNet-B0 on 97,026 offline-augmented DsPCBSD+ crops — reaching 95.82% accuracy."
+category: "Deep Learning & CV"
+status: "Completed"
+date: "Spring 2025"
+order: 7
+featured: false
+visibility: "public"
+repoUrl: "https://github.com/mohamedalisadek/pcb-defect-classification"
+tags: ["PyTorch", "EfficientNet-B0", "ResNet", "XGBoost", "HOG / LBP", "Computer Vision"]
+metrics:
+  - label: "Best Test Accuracy"
+    value: "95.82%"
+  - label: "Best Macro F1"
+    value: "95.12%"
+  - label: "Augmented Crops"
+    value: "97,026"
+  - label: "Defect Classes"
+    value: "9 AOI Classes"
+role: "Co-Author · Pipeline Design & Deep Learning Experiments"
+advisor: "CIE-552 Computer Vision · Zewail City"
+---
+
+## Controlled Experimental Methodology
+
+Built on the **DsPCBSD+** production-line dataset (10,259 PCB images, 16,174 annotations across 9 Automated Optical Inspection defect classes), this study enforces an identical data pipeline across classical and deep models so accuracy gains isolate architecture alone:
+
+- **Leakage Prevention:** Perceptual hashing (`dHash`, Hamming distance ≤ 4) removed 11 near-duplicate images before splitting (`8,199` train / `1,024` val / `1,025` held-out test).
+- **Square-Root Class Weighting:** Plain inverse-frequency weights over-penalized the dominant Spur (`SP`) class; square-root weighting $w_i \propto \sqrt{c_{\max}/c_i}$ calibrated the effective penalty ratio from `4.9:1` down to `2.2:1`.
+- **Offline Deterministic Augmentation:** Expanding every training crop via 6 fixed transforms (`97,026` total crops) guaranteed identical feature exposure for both HOG/LBP and CNN models.
+
+## Three-Way Benchmark Results
+
+| Pipeline | Parameters / Features | Test Accuracy | Macro F1 | Key Takeaway |
+| :--- | :--- | :---: | :---: | :--- |
+| **Classical HOG + LBP + Hu + XGBoost** | 2,099 engineered features · 500 trees | `79.49%` | `76.43%` | Strong on geometric defects (`HB` 0.99 F1), weak on heterogeneous foreign objects (`CFO` 0.56) |
+| **Custom Residual CNN (from scratch)** | 1.32M params · 4 VGG-residual blocks | `92.94%` | `92.29%` | `+16` F1 points over classical; learns invariant foreign-object representations |
+| **EfficientNet-B0 (full fine-tune)** | 4.3M params · AMP + `torch.compile()` | **`95.82%`** | **`95.12%`** | All 9 defect classes exceed `87%` F1 (`HB` 1.00, `CS` 0.98, `OP` 0.97, `SP` 0.97) |
+
+A frozen-backbone EfficientNet-B0 plateaued at `80.5%` validation accuracy, confirming that **full fine-tuning** is necessary to bridge the ImageNet-to-PCB domain gap.
