@@ -1,10 +1,10 @@
 export const profile = {
   name: 'Mohammed Ali Sadek',
   shortName: 'M. Ali Sadek',
-  role: 'Wireless Communications & AI · Optics & Photonics · Edge Systems',
-  headline: 'Engineering the intersection of AI and wireless communications.',
+  role: 'AI + Wireless & Propagation Modeling · Neural Surrogates · Reverse Engineering · Optics',
+  headline: 'AI + Wireless, propagation modeling, neural surrogates & reverse engineering.',
   subheadline:
-    'Communication & Information Engineering senior at Zewail City focused on AI-driven wireless systems, radio propagation & physical-layer design, computational optics/photonics, and on-device edge AI.',
+    'Mohammed Ali Sadek — Communication & Information Engineering at Zewail City of Science and Technology. Focused on AI + Wireless, radio propagation modeling, building neural surrogates, reverse engineering, and computational optics.',
   location: 'Cairo, Egypt',
   email: 'e.mohamedalisadek@gmail.com',
   github: 'https://github.com/mohamedalisadek',
@@ -141,6 +141,7 @@ export const profile = {
     {
       category: 'Wireless Communications & RF',
       items: [
+        'Radio Propagation Modeling',
         'Sionna RT (Ray Tracing)',
         'IEEE 802.11a/ax/be (OFDM & Wi-Fi)',
         'Open RAN (Near-RT RIC)',
@@ -178,8 +179,9 @@ export const profile = {
       ],
     },
     {
-      category: 'Embedded Systems & Software',
+      category: 'Embedded Systems, Reverse Engineering & Software',
       items: [
+        'System & Protocol Reverse Engineering',
         'Python',
         'C / C++',
         'MATLAB',
