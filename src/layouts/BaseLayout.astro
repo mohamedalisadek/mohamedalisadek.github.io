@@ -111,8 +111,8 @@ const searchEntries: SearchEntry[] = [
   },
   {
     id: 'act-theme',
-    title: 'Toggle Frosted Ice / Midnight Frost Theme',
-    subtitle: 'Switch between light and dark color schemes',
+    title: 'Toggle Sunlit Prism / Midnight Prism Theme',
+    subtitle: 'Switch between sunlit light and obsidian dark modes',
     group: 'Actions',
     action: 'toggle-theme',
     keywords: 'theme dark light color mode frosted',
@@ -178,6 +178,7 @@ const searchEntries: SearchEntry[] = [
     />
   </head>
   <body>
+    <div class="sunlight-overlay" aria-hidden="true"></div>
     <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
     <Navbar />
     <main id="main-content" class="flex-1" tabindex="-1">
@@ -185,5 +186,16 @@ const searchEntries: SearchEntry[] = [
     </main>
     <Footer />
     <CommandPalette client:load items={searchEntries} email={profile.email} />
+    <script>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.addEventListener('pointermove', (e) => {
+          const card = (e.target as HTMLElement | null)?.closest<HTMLElement>('.prism-card, .card-interactive');
+          if (!card) return;
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+          card.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+        }, { passive: true });
+      }
+    </script>
   </body>
 </html>

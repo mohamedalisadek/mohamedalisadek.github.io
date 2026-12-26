@@ -12,124 +12,198 @@ const categories = [
   'Deep Learning & CV',
 ] as const;
 
+const visFilters = [
+  { id: 'all', label: 'All Projects' },
+  { id: 'public', label: 'Public Repos' },
+  { id: 'private', label: 'Private Snapshots' },
+  { id: 'demo', label: 'With Live Visualizer' },
+] as const;
+
 const countByCategory = (cat: string) =>
   cat === 'All' ? projects.length : projects.filter((p) => p.data.category === cat).length;
 ---
 
 <BaseLayout
   title="Projects"
-  description="Projects ordered by focus: AI + Wireless Communications, Optics & Photonics, Embedded Edge AI, and Deep Learning."
+  description="Complete catalog of 11 Wireless & AI, Optics & Photonics, Embedded Edge AI, and Deep Learning projects."
 >
-  <section class="site-container pt-8 sm:pt-12">
-    <div class="frosted-panel p-6 sm:p-9 space-y-5">
-      <div class="space-y-2 max-w-2xl">
-        <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
-          Portfolio Index
-        </p>
-        <h1 class="text-hero">Projects &amp; Research</h1>
-        <p class="text-lead" style="color: var(--ink-muted);">
-          Ordered by focus — Wireless Communications &amp; AI first, followed by Optics &amp; Photonics, then Embedded
-          Edge AI and Computer Vision. Active research repositories are linked as private with verified snapshots.
-        </p>
-      </div>
+  <div class="site-container pt-6 sm:pt-10 pb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <!-- Floating Sunlit-Prism Filter Panel (inspired directly by reference Category/Filters glass card) -->
+      <aside class="lg:col-span-4 xl:col-span-3 projects-sticky-sidebar">
+        <div class="prism-card p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-xl font-bold tracking-tight">Projects</h1>
+            <span class="count-pill" id="filter-total-pill">{projects.length}</span>
+          </div>
 
-      <div class="flex flex-wrap gap-2 pt-1" role="group" aria-label="Filter projects by domain">
-        {categories.map((cat, idx) => (
-          <button
-            type="button"
-            data-filter={cat}
-            aria-pressed={idx === 0 ? 'true' : 'false'}
-            class="project-filter-btn tap-target inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer transition-colors"
-            style={
-              idx === 0
-                ? 'background-color: var(--accent); color: var(--accent-contrast); border-color: var(--accent);'
-                : 'background-color: var(--surface); color: var(--ink-muted); border-color: var(--border);'
-            }
-          >
-            <span>{cat}</span>
-            <span
-              class="filter-count text-[0.7rem] font-mono px-1.5 py-0.5 rounded-md"
-              style={
-                idx === 0
-                  ? 'background-color: color-mix(in oklab, var(--accent-contrast) 18%, transparent); color: var(--accent-contrast);'
-                  : 'background-color: var(--accent-soft); color: var(--ink-muted);'
-              }
+          <div class="space-y-2">
+            <p class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--ink-subtle);">
+              Field
+            </p>
+            <div class="flex flex-col gap-1.5" role="group" aria-label="Filter projects by field">
+              {categories.map((cat, idx) => (
+                <button
+                  type="button"
+                  data-filter-domain={cat}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class="domain-btn tap-target w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-sm font-medium cursor-pointer transition-all"
+                  style={
+                    idx === 0
+                      ? 'background-color: var(--surface-solid); color: var(--ink); border-color: var(--border-strong); box-shadow: var(--shadow-card);'
+                      : 'background-color: transparent; color: var(--ink-muted); border-color: transparent;'
+                  }
+                >
+                  <span>{cat}</span>
+                  <span class="count-pill">{countByCategory(cat)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t" style="border-color: var(--border);">
+            <p class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--ink-subtle);">
+              Access &amp; Interactive
+            </p>
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter by repository visibility or demo">
+              {visFilters.map((vf, idx) => (
+                <button
+                  type="button"
+                  data-filter-access={vf.id}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class="access-btn tap-target px-3 py-1.5 rounded-full border text-xs font-mono font-medium cursor-pointer transition-colors"
+                  style={
+                    idx === 0
+                      ? 'background-color: var(--accent); color: var(--accent-contrast); border-color: var(--accent);'
+                      : 'background-color: var(--surface-solid); color: var(--ink-muted); border-color: var(--border);'
+                  }
+                >
+                  {vf.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="pt-1 space-y-2">
+            <button
+              type="button"
+              id="reset-filters-btn"
+              class="pill-btn-primary tap-target w-full"
             >
-              {countByCategory(cat)}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <p id="filter-status" class="text-xs font-mono" style="color: var(--ink-subtle);" aria-live="polite">
-        Showing all {projects.length} projects
-      </p>
-    </div>
-  </section>
-
-  <section class="site-container py-10">
-    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      {projects.map((project) => (
-        <div class="project-item" data-category={project.data.category}>
-          <ProjectCard project={project} />
+              Reset All Filters
+            </button>
+            <p id="filter-status" class="text-[0.72rem] font-mono text-center" style="color: var(--ink-subtle);" aria-live="polite">
+              Showing all {projects.length} projects
+            </p>
+          </div>
         </div>
-      ))}
+      </aside>
+
+      <!-- Project Cards Grid -->
+      <section class="lg:col-span-8 xl:col-span-9 space-y-5" aria-label="Project list">
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {projects.map((project) => (
+            <div
+              class="project-item reveal-on-scroll"
+              data-category={project.data.category}
+              data-visibility={project.data.visibility}
+              data-has-demo={project.data.liveVisualizerSlug ? 'true' : 'false'}
+            >
+              <ProjectCard project={project} />
+            </div>
+          ))}
+        </div>
+
+        <div id="empty-filter-state" hidden class="frosted-panel p-8 text-center space-y-3">
+          <p class="text-base font-semibold">No projects match this filter combination.</p>
+          <button type="button" id="empty-reset-btn" class="pill-btn-primary tap-target">
+            Show all {projects.length} projects
+          </button>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 
   <script>
-    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.project-filter-btn'));
+    const domainBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.domain-btn'));
+    const accessBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.access-btn'));
     const items = Array.from(document.querySelectorAll<HTMLElement>('.project-item'));
     const status = document.getElementById('filter-status');
+    const totalPill = document.getElementById('filter-total-pill');
+    const emptyState = document.getElementById('empty-filter-state');
 
-    const setActive = (selected: string) => {
-      let visibleCount = 0;
+    let selectedDomain = 'All';
+    let selectedAccess = 'all';
+
+    const applyFilters = () => {
+      let visible = 0;
 
       for (const item of items) {
-        const match = selected === 'All' || item.dataset.category === selected;
-        item.hidden = !match;
-        if (match) visibleCount++;
+        const domainOk = selectedDomain === 'All' || item.dataset.category === selectedDomain;
+        const accessOk =
+          selectedAccess === 'all' ||
+          (selectedAccess === 'demo' && item.dataset.hasDemo === 'true') ||
+          item.dataset.visibility === selectedAccess;
+        const show = domainOk && accessOk;
+        item.hidden = !show;
+        if (show) visible++;
       }
 
-      for (const btn of buttons) {
-        const isCurrent = btn.dataset.filter === selected;
-        btn.setAttribute('aria-pressed', String(isCurrent));
-        const badge = btn.querySelector<HTMLElement>('.filter-count');
-        if (isCurrent) {
-          btn.style.backgroundColor = 'var(--accent)';
-          btn.style.color = 'var(--accent-contrast)';
-          btn.style.borderColor = 'var(--accent)';
-          if (badge) {
-            badge.style.backgroundColor = 'color-mix(in oklab, var(--accent-contrast) 18%, transparent)';
-            badge.style.color = 'var(--accent-contrast)';
-          }
-        } else {
-          btn.style.backgroundColor = 'var(--surface)';
-          btn.style.color = 'var(--ink-muted)';
-          btn.style.borderColor = 'var(--border)';
-          if (badge) {
-            badge.style.backgroundColor = 'var(--accent-soft)';
-            badge.style.color = 'var(--ink-muted)';
-          }
-        }
+      for (const btn of domainBtns) {
+        const active = btn.dataset.filterDomain === selectedDomain;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.style.backgroundColor = active ? 'var(--surface-solid)' : 'transparent';
+        btn.style.color = active ? 'var(--ink)' : 'var(--ink-muted)';
+        btn.style.borderColor = active ? 'var(--border-strong)' : 'transparent';
+        btn.style.boxShadow = active ? 'var(--shadow-card)' : 'none';
       }
 
+      for (const btn of accessBtns) {
+        const active = btn.dataset.filterAccess === selectedAccess;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.style.backgroundColor = active ? 'var(--accent)' : 'var(--surface-solid)';
+        btn.style.color = active ? 'var(--accent-contrast)' : 'var(--ink-muted)';
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+      }
+
+      if (totalPill) totalPill.textContent = String(visible);
+      if (emptyState) emptyState.hidden = visible > 0;
       if (status) {
         status.textContent =
-          selected === 'All'
-            ? `Showing all ${visibleCount} projects`
-            : `Showing ${visibleCount} project${visibleCount === 1 ? '' : 's'} in ${selected}`;
+          selectedDomain === 'All' && selectedAccess === 'all'
+            ? `Showing all ${visible} projects`
+            : `Showing ${visible} matching project${visible === 1 ? '' : 's'}`;
       }
     };
 
-    for (const btn of buttons) {
-      btn.addEventListener('click', () => setActive(btn.dataset.filter ?? 'All'));
-    }
+    domainBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        selectedDomain = btn.dataset.filterDomain ?? 'All';
+        applyFilters();
+      })
+    );
+
+    accessBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        selectedAccess = btn.dataset.filterAccess ?? 'all';
+        applyFilters();
+      })
+    );
+
+    const resetAll = () => {
+      selectedDomain = 'All';
+      selectedAccess = 'all';
+      applyFilters();
+    };
+
+    document.getElementById('reset-filters-btn')?.addEventListener('click', resetAll);
+    document.getElementById('empty-reset-btn')?.addEventListener('click', resetAll);
 
     const params = new URLSearchParams(window.location.search);
     const domainParam = params.get('domain');
-    if (domainParam && buttons.some((b) => b.dataset.filter === domainParam)) {
-      setActive(domainParam);
+    if (domainParam && domainBtns.some((b) => b.dataset.filterDomain === domainParam)) {
+      selectedDomain = domainParam;
+      applyFilters();
     }
   </script>
 </BaseLayout>

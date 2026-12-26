@@ -20,9 +20,9 @@ metrics:
     value: "0.0% No-Ray Area"
   - label: "CI & Fuzz Tests"
     value: "336 Tests · 308 IFCs"
-coverImage: "/images/snapshots/manar-clinic-raytracing.png"
-coverAlt: "154-room Medical-Dental Clinic coverage heatmaps comparing MANAR COST 231 formula preview against NVIDIA Sionna RT at ray depth 5 (30.6% no-ray area) and depth 15 (0.0% no-ray area)."
-coverCaption: "Verified 154-room Medical-Dental Clinic (3,497 m²) coverage comparison from MANAR Deliverable 3: COST 231 live preview vs. Sionna RT depth 5 vs. selected depth 15."
+coverImage: "/images/snapshots/manar-raytraced-ui-light.jpg"
+coverAlt: "MANAR Windows desktop application displaying an interactive NVIDIA Sionna RT 2.2.0 indoor Wi-Fi coverage heatmap over Building B with live AP inspector controls."
+coverCaption: "Live MANAR Windows desktop interface (PyWebView + React + FastAPI) visualizing an NVIDIA Sionna RT 2.2.0 ray-traced coverage map."
 role: "Team Leader · Signal Coverage Model & BIM/Data Pipeline Co-Owner"
 advisor: "Team 21 · Supervised by Dr. Mahmoud Abdelaziz · CIE 498/499, Zewail City"
 ---
@@ -47,6 +47,23 @@ As **Team Leader** and co-owner of both the **Signal Coverage Model** and the **
 - **Ray-Depth Convergence on Dense Geometry (154-Room Clinic):** On the 3,497 m² buildingSMART Medical-Dental Clinic (`602` walls, `8,750` candidate AP spots, imported from IFC in `13 s` with `0.05%` missed wall area), sweeping Sionna RT bounce depth cut false no-ray room area from **`30.6%` at depth 5 down to `0.0%` at depth 15** in `0.79 s/map` (`6.2 s` for a 4-map verification batch on an RTX 3050 Ti 4 GB).
 - **Egypt NTRA v1.3 Regulatory Guardrails:** Enforces indoor channels and EIRP caps (`20 / 23 / 24 dBm` across 2.4 / 5 / 6 GHz, blocking U-NII-2C/3, auto-backing off conducted TX power by antenna gain, and flagging DFS/TPC) at both the UI picker and post-propagation RF layer.
 - **Fault Isolation & CI Rigor:** `336` passing automated Windows CI tests and a `308`-file malformed IFC fuzz test with **zero main-application crashes**.
+
+## Live Desktop Application & 3D BIM Pipeline
+
+<figure>
+  <img src="/images/snapshots/manar-raytraced-ui-light.jpg" alt="MANAR desktop application showing live Sionna RT 2.2.0 ray-traced indoor Wi-Fi coverage map over Building B" />
+  <figcaption>Live MANAR Windows desktop application displaying a Sionna RT 2.2.0 ray-traced RSSI coverage heatmap with room labels, candidate AP controls, and Egypt NTRA band/power guardrails (supports both Light and Dark desktop themes).</figcaption>
+</figure>
+
+<figure>
+  <img src="/images/snapshots/manar-duplex-3d.jpg" alt="MANAR 3D BIM wall-check view for an imported IFC Duplex apartment model showing wall geometry and dielectric material tags" />
+  <figcaption>Interactive 3D OpenBIM geometry check for an imported IFC Duplex floor model, verifying wall segments, openings, and ITU-R P.2040-4 dielectric assignments before ray tracing.</figcaption>
+</figure>
+
+<figure>
+  <img src="/images/snapshots/manar-clinic-3d.jpg" alt="MANAR wall materials verification view for the 3,497 m² 154-room Medical-Dental Clinic IFC floorplan" />
+  <figcaption>Wall material verification view on the 3,497 m² buildingSMART Medical-Dental Clinic (602 walls, 154 rooms) imported from IFC2x3 in 13 seconds with 0.05% missed wall area.</figcaption>
+</figure>
 
 <figure>
   <img src="/images/snapshots/manar-clinic-raytracing.png" alt="Clinic floor coverage maps comparing COST 231 live formula engine against Sionna RT depth 5 and depth 15" />

@@ -24,7 +24,7 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
 <BaseLayout title={data.shortTitle ?? data.title} description={data.summary} ogImage={data.coverImage}>
   <article>
     <header class="site-container pt-6 sm:pt-10">
-      <div class="frosted-panel p-6 sm:p-9 space-y-6">
+      <div class="prism-card p-6 sm:p-9 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <nav aria-label="Breadcrumb">
             <a href="/projects" class="no-underline hover:underline underline-offset-4 tap-target inline-flex items-center gap-1" style="color: var(--secondary);">
@@ -71,11 +71,15 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
                 href={data.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold no-underline border"
+                class={
+                  isPrivate
+                    ? 'tap-target inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold no-underline border transition-transform hover:-translate-y-0.5'
+                    : 'pill-btn-primary tap-target'
+                }
                 style={
                   isPrivate
                     ? 'background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);'
-                    : 'background-color: var(--accent); color: var(--accent-contrast); border-color: var(--accent);'
+                    : undefined
                 }
               >
                 <span>{isPrivate ? 'GitHub Repository (Private)' : 'View on GitHub'}</span>
@@ -87,8 +91,7 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
                 href={data.reportUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold no-underline border"
-                style="background-color: var(--surface); color: var(--ink); border-color: var(--border-strong);"
+                class="pill-btn-glass tap-target"
               >
                 <span>{data.reportLabel ?? 'Technical Report (PDF)'}</span>
                 <span aria-hidden="true">&#8599;</span>
@@ -99,8 +102,7 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
                 href={data.secondaryRepoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold no-underline border"
-                style="background-color: var(--surface); color: var(--ink); border-color: var(--border-strong);"
+                class="pill-btn-glass tap-target"
               >
                 <span>{data.secondaryRepoLabel ?? 'Companion Repository'}</span>
                 <span aria-hidden="true">&#8599;</span>
@@ -109,7 +111,7 @@ const readMinutes = Math.max(1, Math.round(wordCount / 210));
             {data.liveVisualizerSlug && (
               <a
                 href={`/visualizers#${data.liveVisualizerSlug}`}
-                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold no-underline border"
+                class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold no-underline border transition-transform hover:-translate-y-0.5"
                 style="background-color: var(--secondary-soft); color: var(--secondary); border-color: var(--border);"
               >
                 <span>Interactive Visualizer &rarr;</span>

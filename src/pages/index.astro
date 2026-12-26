@@ -1,242 +1,348 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import HeroSignalCanvas from '../components/HeroSignalCanvas';
 import CopyEmailButton from '../components/CopyEmailButton';
 import { profile } from '../data/profile';
 
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const featuredProjects = allProjects.filter((p) => p.data.featured);
-
-const countForPillar = (cat: string) => {
-  if (cat === 'Embedded & Edge AI') {
-    return allProjects.filter((p) => p.data.category === 'Embedded & Edge AI' || p.data.category === 'Deep Learning & CV').length;
-  }
-  return allProjects.filter((p) => p.data.category === cat).length;
-};
+const totalCount = allProjects.length;
+const wirelessCount = allProjects.filter((p) => p.data.category === 'Wireless & AI').length;
+const opticsCount = allProjects.filter((p) => p.data.category === 'Optics & Photonics').length;
+const systemsCount = totalCount - wirelessCount - opticsCount;
 ---
 
 <BaseLayout title={profile.name} description={profile.subheadline}>
-  <!-- Frosted Architectural Hero -->
+  <!-- Stage 1: Sunlit-Prism Hero (Zero repeated lists, alive optical/RF stage) -->
   <section class="site-container pt-6 sm:pt-10">
-    <div class="frosted-panel p-6 sm:p-10 lg:p-11 space-y-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="frosted-panel p-6 sm:p-10 lg:p-12">
+      <!-- Subtle representative MANAR 3D BIM architectural background wash (cropped to 3D floorplan geometry) -->
+      <div
+        class="pointer-events-none absolute inset-0 opacity-[0.09] select-none"
+        aria-hidden="true"
+        style="background-image: url('/images/snapshots/manar-duplex-3d.jpg'); background-size: 168% auto; background-position: 16% 52%; mask-image: linear-gradient(125deg, transparent 36%, black 95%); -webkit-mask-image: linear-gradient(125deg, transparent 36%, black 95%);"
+      ></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div class="lg:col-span-7 space-y-5">
           <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
             <span
-              class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-semibold"
+              class="inline-flex items-center px-3 py-1 rounded-full font-semibold"
               style="background-color: var(--accent); color: var(--accent-contrast);"
             >
               AI + Wireless Communications
             </span>
             <span class="count-pill">Optics &amp; Photonics</span>
-            <span class="count-pill">Edge AI</span>
+            <span class="count-pill">Zewail City · CIE</span>
           </div>
 
-          <h1 class="text-hero">{profile.headline}</h1>
+          <h1 class="text-hero">
+            Designing AI-accelerated wireless systems &amp; computational optics.
+          </h1>
 
-          <p class="text-lead max-w-2xl" style="color: var(--ink-muted);">
-            {profile.subheadline}
+          <p class="text-lead max-w-xl" style="color: var(--ink-muted);">
+            I&apos;m <strong>{profile.name}</strong> — focused on physical-layer wireless engineering, neural radio-map
+            surrogates, photonic modeling, and embedded edge AI.
           </p>
 
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <a
-              href="/projects"
-              class="tap-target inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm no-underline transition-opacity hover:opacity-90"
-              style="background-color: var(--accent); color: var(--accent-contrast);"
-            >
-              <span>Explore Projects</span>
+            <a href="/projects" class="pill-btn-primary tap-target">
+              <span>All Projects ({totalCount})</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
-            <a
-              href="/visualizers"
-              class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm no-underline border transition-colors"
-              style="background-color: var(--surface); border-color: var(--border-strong); color: var(--ink);"
-            >
-              <span>Visualizers Lab</span>
+            <a href="/visualizers" class="pill-btn-glass tap-target">
+              <span>Interactive Lab</span>
               <span class="count-pill">5</span>
             </a>
             <CopyEmailButton client:load email={profile.email} />
           </div>
         </div>
 
-        <!-- Alive Hero Wavefront Widget + Current Status -->
-        <aside class="lg:col-span-5 space-y-3.5">
+        <!-- Floating Prismatic Glass Wavefront Instrument -->
+        <div class="lg:col-span-5">
           <HeroSignalCanvas client:load />
+        </div>
+      </div>
+    </div>
+  </section>
 
-          <div class="card-surface p-4 space-y-2.5">
-            <div class="flex items-center justify-between text-xs font-mono">
-              <span class="font-semibold uppercase tracking-wider" style="color: var(--ink-subtle);">Current Work</span>
-              <span class="count-pill">2026–2027</span>
-            </div>
+  <!-- Stage 2: Flagship Spotlight — MANAR with Representative App & Ray-Tracing Backdrop -->
+  <section class="site-container pt-10 sm:pt-14 reveal-on-scroll">
+    <div class="prism-card p-6 sm:p-9 lg:p-10">
+      <!-- Atmospheric MANAR 154-room Clinic 3D wall-model backdrop -->
+      <div
+        class="pointer-events-none absolute inset-0 opacity-[0.12] select-none"
+        aria-hidden="true"
+        style="background-image: url('/images/snapshots/manar-clinic-3d.jpg'); background-size: cover; background-position: center right; mask-image: radial-gradient(ellipse at 76% 48%, black 18%, transparent 74%); -webkit-mask-image: radial-gradient(ellipse at 76% 48%, black 18%, transparent 74%);"
+      ></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span
+              class="px-2.5 py-1 rounded-full font-semibold"
+              style="background-color: var(--secondary-soft); color: var(--secondary);"
+            >
+              01 · Flagship AI + Wireless
+            </span>
+            <span
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-medium"
+              style="background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);"
+            >
+              Private Repo · Graduation Project
+            </span>
+          </div>
+
+          <h2 class="text-section">MANAR — Smart Wi-Fi Planner</h2>
+
+          <p class="text-sm sm:text-base leading-relaxed" style="color: var(--ink-muted);">
+            Leading Team 21 building an offline BIM-aware indoor Wi-Fi planner that couples live <strong>COST 231 + ITU-R
+            P.2040-4</strong> previews with on-demand <strong>NVIDIA Sionna RT 2.2</strong> ray tracing — laying the
+            training pipeline for <strong>uncertainty-aware neural surrogates (CQR)</strong> and Bayesian AP optimization.
+          </p>
+
+          <dl class="grid grid-cols-3 gap-2.5 pt-1">
+            {[
+              { k: 'Live Refresh', v: '26 ms' },
+              { k: 'Clinic Floor', v: '154 Rooms' },
+              { k: 'Depth-15 RT', v: '0.0% No-Ray' },
+            ].map((stat) => (
+              <div class="rounded-2xl p-3 border" style="background-color: var(--surface-solid); border-color: var(--border);">
+                <dt class="text-[0.66rem] font-mono uppercase" style="color: var(--ink-subtle);">{stat.k}</dt>
+                <dd class="text-sm sm:text-base font-bold font-mono mt-0.5" style="color: var(--ink);">{stat.v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            <a href="/projects/wifi-planner" class="pill-btn-primary tap-target">
+              <span>Read MANAR Case Study &rarr;</span>
+            </a>
+            <a href="/visualizers#manar-wifi" class="pill-btn-glass tap-target">
+              <span>Try MANAR Lite Demo</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Representative Layered MANAR Visual Showcase -->
+        <div class="lg:col-span-6 space-y-3">
+          <a
+            href="/projects/wifi-planner"
+            class="block rounded-2xl overflow-hidden border shadow-lg transition-transform duration-300 hover:scale-[1.015]"
+            style="border-color: var(--border-strong); background-color: var(--surface-solid);"
+          >
+            <img
+              src="/images/snapshots/manar-raytraced-ui-light.jpg"
+              alt="MANAR desktop application in light theme showing live Sionna RT 2.2.0 ray-traced indoor Wi-Fi coverage map across Building B"
+              loading="eager"
+              decoding="async"
+              class="show-in-light w-full aspect-[16/10] object-cover"
+            />
+            <img
+              src="/images/snapshots/manar-raytraced-ui-dark.jpg"
+              alt="MANAR desktop application in dark theme showing live Sionna RT 2.2.0 ray-traced indoor Wi-Fi coverage map across Building B"
+              loading="eager"
+              decoding="async"
+              class="show-in-dark w-full aspect-[16/10] object-cover"
+            />
+          </a>
+          <div class="grid grid-cols-2 gap-3">
             <a
               href="/projects/wifi-planner"
-              class="block rounded-xl p-2.5 border frosted-hatch no-underline hover:opacity-90"
-              style="border-color: var(--border);"
+              class="block rounded-xl overflow-hidden border transition-transform duration-300 hover:scale-[1.02]"
+              style="border-color: var(--border); background-color: #ffffff;"
             >
-              <div class="flex items-center justify-between gap-2 text-xs font-mono">
-                <span class="font-semibold" style="color: var(--ink);">MANAR · Team 21 Lead</span>
-                <span class="count-pill">AI+RF</span>
-              </div>
-              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">
-                Sionna RT indoor Wi-Fi planner &amp; neural coverage surrogates.
-              </p>
+              <img
+                src="/images/snapshots/manar-duplex-3d.jpg"
+                alt="MANAR 3D BIM wall-check view for imported IFC Duplex floor model"
+                loading="lazy"
+                decoding="async"
+                class="w-full aspect-[16/10] object-cover block"
+              />
             </a>
             <a
+              href="/projects/wifi-planner"
+              class="block rounded-xl overflow-hidden border transition-transform duration-300 hover:scale-[1.02] p-1.5"
+              style="border-color: var(--border); background-color: #ffffff;"
+            >
+              <img
+                src="/images/snapshots/manar-clinic-raytracing.png"
+                alt="154-room Medical-Dental Clinic Sionna RT ray-depth convergence comparison"
+                loading="lazy"
+                decoding="async"
+                class="w-full aspect-[16/10] object-contain block"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stage 3: Focused Domain Bento (Optics & Photonics + Wireless/Systems — Zero full-card duplication) -->
+  <section class="site-container pt-8 sm:pt-10 reveal-on-scroll">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Optics & Photonics Highlight -->
+      <div class="lg:col-span-6 card-surface card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-semibold" style="color: var(--secondary);">
+              02 · Optics &amp; Photonics
+            </span>
+            <a href="/projects?domain=Optics%20%26%20Photonics" class="count-pill no-underline hover:underline">
+              {opticsCount} projects &rarr;
+            </a>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold">Computational Photonics &amp; Interferometry</h2>
+
+          <div class="space-y-2.5 pt-1">
+            <a
               href="/projects/mzm-surrogate-kan-moe"
-              class="block rounded-xl p-2.5 border no-underline hover:opacity-90"
-              style="background-color: var(--bg-subtle); border-color: var(--border);"
+              class="block rounded-2xl p-3.5 border no-underline transition-colors hover:border-[var(--border-strong)]"
+              style="background-color: var(--surface-solid); border-color: var(--border);"
             >
               <div class="flex items-center justify-between gap-2 text-xs font-mono">
-                <span class="font-semibold" style="color: var(--ink);">IICC / ICEENG 2027</span>
-                <span class="count-pill">Submitted</span>
+                <strong style="color: var(--ink);">Silicon MZM KAN &amp; MoE Surrogates</strong>
+                <span class="count-pill">IICC 2027</span>
               </div>
-              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">
-                KAN &amp; MoE silicon photonic surrogates (−67% test error vs. MLP).
+              <p class="text-xs mt-1" style="color: var(--ink-muted);">
+                Co-authored paper · −67% test error vs. parameter-matched MLP; 481 samples beat 7,691-sample MLP.
+              </p>
+            </a>
+
+            <a
+              href="/projects/wedge-interferometer"
+              class="block rounded-2xl p-3.5 border no-underline transition-colors hover:border-[var(--border-strong)]"
+              style="background-color: var(--surface-solid); border-color: var(--border);"
+            >
+              <div class="flex items-center justify-between gap-2 text-xs font-mono">
+                <strong style="color: var(--ink);">Opto-Fluidic Wedge Interferometer</strong>
+                <span
+                  class="px-2 py-0.5 rounded-full text-[0.68rem] border"
+                  style="background-color: var(--private-bg); color: var(--private-ink); border-color: var(--private-border);"
+                >
+                  Private
+                </span>
+              </div>
+              <p class="text-xs mt-1" style="color: var(--ink-muted);">
+                Fabry–Pérot forward simulators (v1→v3), Fraunhofer diffraction parasites &amp; 10k-pair vision dataset.
               </p>
             </a>
           </div>
-        </aside>
-      </div>
-
-      <!-- Domain Priority Pillars (1. Wireless & AI -> 2. Optics -> 3. Embedded & CV) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-        {profile.focusPillars.map((pillar) => (
-          <a
-            href={`/projects?domain=${encodeURIComponent(pillar.filterCategory)}`}
-            class="card-surface card-interactive p-5 flex flex-col gap-2 no-underline"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-mono font-semibold" style="color: var(--secondary);">
-                {pillar.index} · {pillar.badge}
-              </span>
-              <span class="count-pill">{countForPillar(pillar.filterCategory)}</span>
-            </div>
-            <h2 class="text-base font-bold" style="color: var(--ink);">{pillar.title}</h2>
-            <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--ink-muted);">
-              {pillar.description}
-            </p>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Selected Flagship Projects -->
-  <section class="site-container pt-14 space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div class="space-y-1">
-        <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
-          Wireless &amp; AI · Optics · Systems
-        </p>
-        <h2 class="text-section">Selected Work</h2>
-      </div>
-      <a
-        href="/projects"
-        class="tap-target inline-flex items-center gap-2 text-sm font-semibold no-underline hover:underline underline-offset-4 shrink-0"
-        style="color: var(--ink);"
-      >
-        <span>All projects</span>
-        <span class="count-pill">{allProjects.length}</span>
-      </a>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      {featuredProjects.map((project) => (
-        <ProjectCard project={project} />
-      ))}
-    </div>
-  </section>
-
-  <!-- Compact Visualizers Launcher -->
-  <section class="site-container pt-14">
-    <div class="frosted-panel p-6 sm:p-8 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold">Interactive Visualizers Lab</h2>
-          <p class="text-sm mt-1" style="color: var(--ink-muted);">
-            Five live engineering playgrounds — drag Wi-Fi APs, test O-RAN LP vs. QP cliffs, dial 16-QAM SNR, flip Hamming bits, or tune Fabry–Pérot fringes.
-          </p>
         </div>
+
         <a
-          href="/visualizers"
-          class="tap-target inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold no-underline self-start sm:self-auto shrink-0"
-          style="background-color: var(--accent); color: var(--accent-contrast);"
+          href="/projects/wedge-interferometer"
+          class="block rounded-xl overflow-hidden border p-1.5"
+          style="border-color: var(--border); background-color: #ffffff;"
         >
-          <span>Open All 5</span>
-          <span aria-hidden="true">&rarr;</span>
+          <img
+            src="/images/snapshots/wedge-parasitic-stages.png"
+            alt="Wedge interferometer progressive parasitic diffraction stages vs real Zeiss CCD glucose frame"
+            loading="lazy"
+            decoding="async"
+            class="w-full aspect-[21/7] object-cover rounded-lg block"
+          />
         </a>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {[
-          {
-            num: '01',
-            tag: 'AI + Wireless',
-            title: 'MANAR Lite Wi-Fi Planner',
-            desc: 'Drag 1–2 APs across concrete & drywall walls under Egypt NTRA 2.4 / 5 / 6 GHz caps.',
-            href: '/visualizers#manar-wifi',
-          },
-          {
-            num: '02',
-            tag: 'Open RAN',
-            title: 'O-RAN LP vs. QP Arbiter',
-            desc: 'Sweep faulty xApp weight α across the 0.50 breakdown threshold in real time.',
-            href: '/visualizers#oran-arbiter',
-          },
-          {
-            num: '03–05',
-            tag: 'SDR · ECC · Optics',
-            title: '16-QAM, Hamming & Wedge Lab',
-            desc: 'Interactive constellation derotation, syndrome decoding, and Fabry–Pérot CCD fringes.',
-            href: '/visualizers#qam-constellation',
-          },
-        ].map((vis) => (
-          <a
-            href={vis.href}
-            class="card-surface card-interactive p-4 sm:p-5 flex flex-col gap-2 no-underline"
-          >
-            <div class="flex items-center justify-between text-xs font-mono">
-              <span style="color: var(--secondary);">{vis.tag}</span>
-              <span class="count-pill">{vis.num}</span>
-            </div>
-            <h3 class="text-base font-bold" style="color: var(--ink);">{vis.title}</h3>
-            <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--ink-muted);">{vis.desc}</p>
+      <!-- Physical-Layer Wireless & Edge AI Index -->
+      <div class="lg:col-span-6 card-surface card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-semibold" style="color: var(--secondary);">
+              03 · Wireless PHY, O-RAN &amp; Edge AI
+            </span>
+            <a href="/projects" class="count-pill no-underline hover:underline">
+              {wirelessCount + systemsCount} more &rarr;
+            </a>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold">From Baseband RF to Embedded Silicon</h2>
+
+          <ul class="space-y-2 pt-1" role="list">
+            {[
+              {
+                title: 'Open RAN xApp Conflict Resolution (LP vs. QP)',
+                meta: '<0.5 ms exact solvers · 9,540 verified runs · 39-page PDF',
+                href: '/projects/oran-conflict-resolution',
+                pill: 'O-RAN',
+              },
+              {
+                title: 'Synchronized IEEE 802.11a OFDM Receiver',
+                meta: '9-stage baseband chain · 53/53 Annex G tests passing',
+                href: '/projects/ieee-80211a-ofdm-receiver',
+                pill: 'OFDM',
+              },
+              {
+                title: 'ADAS-Edge-AI: PIC16F877A + Raspberry Pi TFLite',
+                meta: 'Bare-metal safety ISRs · quantized lane vision · Firebase',
+                href: '/projects/adas-edge-ai',
+                pill: 'Edge AI',
+              },
+              {
+                title: 'PCB AOI (95.8%) · EEG TCN (95.2%) · LFW Siamese (89.0%)',
+                meta: 'Controlled computer vision & biomedical deep learning studies',
+                href: '/projects?domain=Deep%20Learning%20%26%20CV',
+                pill: 'CV / DL',
+              },
+            ].map((row) => (
+              <li>
+                <a
+                  href={row.href}
+                  class="flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 border no-underline transition-colors hover:border-[var(--border-strong)]"
+                  style="background-color: var(--surface-solid); border-color: var(--border);"
+                >
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold truncate" style="color: var(--ink);">{row.title}</div>
+                    <div class="text-xs truncate mt-0.5" style="color: var(--ink-muted);">{row.meta}</div>
+                  </div>
+                  <span class="count-pill shrink-0">{row.pill}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t text-xs font-mono" style="border-color: var(--border);">
+          <a href="/cv" class="font-semibold no-underline hover:underline" style="color: var(--secondary);">
+            Internships &amp; Full CV &rarr;
           </a>
-        ))}
+          <a href="/Mohammed_Ali_Sadek_CV.pdf" download class="no-underline hover:underline" style="color: var(--ink-muted);">
+            Download CV PDF &darr;
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Compact Contact Strip -->
-  <section class="site-container pt-14">
-    <div class="card-surface p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
-      <div class="space-y-1">
-        <h2 class="text-lg sm:text-xl font-bold">Open to AI + Wireless, Photonics &amp; Engineering Roles</h2>
-        <p class="text-sm" style="color: var(--ink-muted);">
-          Full research, internships, and skills on the <a href="/cv" class="underline underline-offset-4" style="color: var(--secondary);">CV page</a>, or download the public PDF directly.
-        </p>
+  <!-- Stage 4: Single-Row Interactive Lab Launcher -->
+  <section class="site-container pt-8 reveal-on-scroll">
+    <div class="frosted-panel px-5 py-4 sm:px-7 sm:py-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="text-xs font-mono uppercase tracking-wider font-semibold" style="color: var(--secondary);">
+          Live Labs
+        </span>
+        <span class="text-sm font-semibold" style="color: var(--ink);">Run in browser:</span>
       </div>
-      <div class="flex flex-wrap gap-2.5 shrink-0">
-        <CopyEmailButton client:visible email={profile.email} />
-        <a
-          href="/Mohammed_Ali_Sadek_CV.pdf"
-          download
-          class="tap-target inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold no-underline"
-          style="background-color: var(--accent); color: var(--accent-contrast);"
-        >
-          Download CV &darr;
-        </a>
-        <a
-          href={profile.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="tap-target inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold no-underline border"
-          style="background-color: var(--surface-solid); border-color: var(--border-strong); color: var(--ink);"
-        >
-          LinkedIn &#8599;
-        </a>
+
+      <div class="flex flex-wrap gap-2">
+        {[
+          { label: '01 MANAR Wi-Fi', href: '/visualizers#manar-wifi' },
+          { label: '02 O-RAN LP/QP', href: '/visualizers#oran-arbiter' },
+          { label: '03 16-QAM SDR', href: '/visualizers#qam-constellation' },
+          { label: '04 Hamming ECC', href: '/visualizers#hamming-ecc' },
+          { label: '05 Wedge Optics', href: '/visualizers#wedge-interferometer' },
+        ].map((lab) => (
+          <a
+            href={lab.href}
+            class="tap-target inline-flex items-center px-3.5 py-1.5 rounded-full border text-xs font-mono font-medium no-underline transition-colors hover:border-[var(--border-strong)]"
+            style="background-color: var(--surface-solid); border-color: var(--border); color: var(--ink);"
+          >
+            {lab.label}
+          </a>
+        ))}
       </div>
     </div>
   </section>

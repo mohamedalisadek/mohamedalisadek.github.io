@@ -15,18 +15,16 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
 
 <BaseLayout
   title="CV & Research"
-  description="Curriculum Vitae of Mohammed Ali Sadek — AI + Wireless Communications, Optics & Photonics, Research, Experience, and Technical Skills."
+  description="Curriculum Vitae of Mohammed Ali Sadek — Research, Internships, Education, Technical Skills, and direct PDF download."
 >
   <section class="site-container pt-6 sm:pt-10">
-    <div class="frosted-panel p-6 sm:p-9 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div class="space-y-2.5 max-w-2xl">
+    <div class="prism-card p-6 sm:p-9 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div class="space-y-2 max-w-2xl">
         <p class="text-xs font-mono uppercase tracking-widest" style="color: var(--secondary);">
           Curriculum Vitae
         </p>
         <h1 class="text-hero">{profile.name}</h1>
-        <p class="text-base" style="color: var(--ink-muted);">
-          {profile.role}
-        </p>
+        <p class="text-sm sm:text-base" style="color: var(--ink-muted);">{profile.role}</p>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm font-mono pt-1" style="color: var(--ink-subtle);">
           <span>{profile.location}</span>
           <a href={`mailto:${profile.email}`} class="underline underline-offset-4" style="color: var(--secondary);">{profile.email}</a>
@@ -36,21 +34,11 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <a
-          href="/Mohammed_Ali_Sadek_CV.pdf"
-          download
-          class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold no-underline"
-          style="background-color: var(--accent); color: var(--accent-contrast);"
-        >
+        <a href="/Mohammed_Ali_Sadek_CV.pdf" download class="pill-btn-primary tap-target">
           <span>Download CV (PDF) &darr;</span>
         </a>
         <CopyEmailButton client:load email={profile.email} />
-        <button
-          type="button"
-          id="print-cv-btn"
-          class="tap-target inline-flex items-center px-3.5 py-2.5 rounded-xl border text-xs font-mono font-semibold cursor-pointer"
-          style="background-color: var(--surface); border-color: var(--border); color: var(--ink-muted);"
-        >
+        <button type="button" id="print-cv-btn" class="pill-btn-glass tap-target text-xs font-mono">
           Print
         </button>
       </div>
@@ -58,45 +46,50 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
   </section>
 
   <div class="site-container py-10 space-y-10 max-w-4xl">
-    <!-- Research & Senior Design -->
-    <section class="space-y-4">
+    <!-- Concise Research & Publications Record (details stay in Case Studies to avoid redundancy) -->
+    <section class="space-y-4 reveal-on-scroll">
       <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
         Research &amp; Senior Design
       </h2>
-      <div class="space-y-4">
+      <div class="space-y-3">
         {profile.research.map((item) => (
-          <div class="card-surface p-5 sm:p-6 space-y-2">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 class="text-base sm:text-lg font-bold">
-                <a href={`/projects/${item.slug}`} class="no-underline hover:underline underline-offset-4" style="color: var(--ink);">
-                  {item.title}
-                </a>
-              </h3>
-              <span class="count-pill">{item.status}</span>
+          <div class="card-surface p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-bold">
+                  <a href={`/projects/${item.slug}`} class="no-underline hover:underline underline-offset-4" style="color: var(--ink);">
+                    {item.title}
+                  </a>
+                </h3>
+                <span class="count-pill">{item.status}</span>
+              </div>
+              <p class="text-xs sm:text-sm" style="color: var(--secondary);">{item.authors}</p>
+              <p class="text-xs font-mono" style="color: var(--ink-subtle);">{item.venue}</p>
             </div>
-            <p class="text-xs sm:text-sm font-medium" style="color: var(--secondary);">{item.authors}</p>
-            <p class="text-xs font-mono" style="color: var(--ink-subtle);">{item.venue} · {item.meta}</p>
-            <ul class="list-disc pl-5 space-y-1 text-sm pt-1" style="color: var(--ink-muted);">
-              {item.bullets.map((b) => <li>{b}</li>)}
-            </ul>
+            <a
+              href={`/projects/${item.slug}`}
+              class="text-xs font-mono font-semibold no-underline hover:underline shrink-0 self-start"
+              style="color: var(--ink);"
+            >
+              Details &rarr;
+            </a>
           </div>
         ))}
-
         <CopyBibtexButton client:visible bibtex={mzmBibtex} label="Submitted Paper Citation (IICC / ICEENG 2027)" />
       </div>
     </section>
 
-    <!-- Industry & Lab Experience -->
-    <section class="space-y-4">
+    <!-- Industry & Lab Experience (lives ONLY here) -->
+    <section class="space-y-4 reveal-on-scroll">
       <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
         Internships &amp; Experience
       </h2>
-      <div class="space-y-4">
+      <div class="space-y-3.5">
         {profile.experience.map((exp) => (
           <div class="card-surface p-5 sm:p-6 space-y-1.5">
             <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
               <h3 class="text-base font-bold">{exp.role}</h3>
-              <span class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.period}</span>
+              <span class="count-pill self-start sm:self-auto">{exp.period}</span>
             </div>
             <p class="text-sm font-medium" style="color: var(--secondary);">{exp.organization}</p>
             <p class="text-xs font-mono" style="color: var(--ink-subtle);">{exp.context}</p>
@@ -109,34 +102,31 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
     </section>
 
     <!-- Education -->
-    <section class="space-y-4">
+    <section class="space-y-4 reveal-on-scroll">
       <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
         Education
       </h2>
       <div class="card-surface p-5 sm:p-6 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
           <h3 class="text-base sm:text-lg font-bold">{profile.education.institution}</h3>
-          <span class="count-pill">{profile.education.period}</span>
+          <span class="count-pill self-start sm:self-auto">{profile.education.period}</span>
         </div>
         <p class="text-sm font-medium" style="color: var(--ink-muted);">{profile.education.degree}</p>
-        <div class="pt-1 space-y-2">
-          <h4 class="text-xs font-mono uppercase tracking-wider" style="color: var(--ink-subtle);">Selected Coursework</h4>
-          <ul class="flex flex-wrap gap-1.5" role="list">
-            {profile.education.coursework.map((course) => (
-              <li
-                class="text-xs px-2.5 py-1 rounded-md border"
-                style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--ink-muted);"
-              >
-                {course}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul class="flex flex-wrap gap-1.5 pt-1" role="list">
+          {profile.education.coursework.map((course) => (
+            <li
+              class="text-xs px-2.5 py-1 rounded-full border"
+              style="background-color: var(--bg-subtle); border-color: var(--border); color: var(--ink-muted);"
+            >
+              {course}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
     <!-- Technical Skills -->
-    <section class="space-y-4">
+    <section class="space-y-4 reveal-on-scroll">
       <h2 class="text-xl font-bold pb-2 border-b" style="border-color: var(--border);">
         Technical Skills
       </h2>
@@ -149,7 +139,7 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
             <ul class="flex flex-wrap gap-1.5" role="list">
               {group.items.map((skill) => (
                 <li
-                  class="text-xs font-mono px-2.5 py-1 rounded-md border"
+                  class="text-xs font-mono px-2.5 py-1 rounded-full border"
                   style="background-color: var(--surface-solid); border-color: var(--border); color: var(--ink);"
                 >
                   {skill}
@@ -162,7 +152,7 @@ const mzmBibtex = `@inproceedings{rezk2027kan_mzm,
     </section>
 
     <!-- Certifications, Leadership & Languages -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5 reveal-on-scroll">
       <div class="card-surface p-5 sm:p-6 space-y-3">
         <h2 class="text-base font-bold">Certifications</h2>
         <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--ink-muted);">
