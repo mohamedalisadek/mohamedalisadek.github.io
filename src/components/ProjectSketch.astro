@@ -1,10 +1,12 @@
 ---
-interface Props { id: 'wifi-planner' | 'mzm-surrogate-kan-moe' | 'sdr-16qam-transceiver' }
+interface Props { id: string }
 const { id } = Astro.props;
 const range = (length: number) => Array.from({length}, (_, i) => i);
+const sinc = (t: number) => t === 0 ? 1 : Math.sin(t) / t;
+const trace = (fn: (x: number) => number) => 'M' + range(181).map(x => x + ',' + Math.round(fn(x))).join(' ');
 const grid = `dots-${id}`;
 ---
-<svg viewBox="0 0 180 112" fill="none" aria-hidden="true">
+<svg class={id} preserveAspectRatio={id === 'sdr-16qam-transceiver' ? 'xMidYMid meet' : 'xMidYMid slice'} viewBox="0 0 180 112" fill="none" aria-hidden="true">
   <defs>
     <pattern id={grid} width="6" height="6" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r=".55" fill="currentColor" opacity=".28"/>
@@ -38,15 +40,75 @@ const grid = `dots-${id}`;
       <path d="M23 56H157M90 7V105" stroke="currentColor" opacity=".5"/>
       {range(16).map(i => (
         <g transform={`translate(${51 + i%4*26} ${17 + Math.floor(i/4)*26})`}>
-          {range(27).map(j => (
-            <circle cx={Math.cos(j*12.9+i)*j*.3} cy={Math.sin(j*2.7+i)*j*.28} r="1.1" fill="currentColor" opacity=".55"/>
-          ))}
+          <path stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".65"
+            d={range(17).map(j => 'M'+Math.round(Math.cos(j*12.9+i)*j*.46)+','+Math.round(Math.sin(j*2.7+i)*j*.43)+'h.1').join('')}/>
           <circle r="2.6" fill="var(--red)"/>
         </g>
       ))}
     </g>
   )}
+  {id === 'oran-conflict-resolution' && (
+    <g stroke="currentColor" stroke-width="2">
+      <path d="M-5 24L58 10 124 26 172 5M-5 24L11 96 58 10 109 90 124 26 181 75 109 90 11 96M124 26L11 96" opacity=".6"/>
+      <path d="M58 10L51 68 109 90 159 42 124 26 51 68" stroke="var(--red)" stroke-width="4"/>
+      {[[11,96],[58,10],[51,68],[109,90],[124,26],[159,42]].map(([x,y]) => <circle cx={x} cy={y} r="7" fill="var(--bg)" />)}
+    </g>
+  )}
+  {id === 'ieee-80211a-ofdm-receiver' && range(7).map(i => (
+    <path stroke={i === 3 ? 'var(--red)' : 'currentColor'} opacity={i === 3 ? 1 : .58} stroke-width="2.5"
+      d={trace(x => 88 - 73 * sinc((x - 30 - i * 20) * Math.PI / 20))}/>
+  ))}
+  {id === 'wedge-interferometer' && (
+    <g transform="rotate(-20 90 56)">
+      {range(16).map(i => <path d={'M'+(i*14-18)+' -50v220'} stroke="#c8efad" stroke-width="7" opacity={Math.exp(-((i-8)**2)/19)} />)}
+    </g>
+  )}
+  {id === 'adas-edge-ai' && (
+    <g>
+      <path fill="#a6bad0" d="M0 0h180v43H0z"/>
+      <path fill="#7d876f" d="M0 24L40 38 93 41 131 31 180 22V112H0Z"/>
+      <path fill="#424544" d="M-48 112L84 41H99L224 112"/>
+      <path stroke="#f9e0a2" stroke-width="3" d="M36 112L87 41M147 112L96 41"/>
+      <path stroke="white" stroke-width="4" stroke-dasharray="19 9" d="M91 112V51"/>
+      <path stroke="#f08061" stroke-width="3" d="M64 39H86V58H64Z"/>
+    </g>
+  )}
+  {id === 'pcb-defect-classification' && (
+    <g transform="rotate(35 90 56)" stroke="#d6c58a" stroke-width="2.5">
+      {range(8).map(i => <path d={'M'+(26+i*13)+' -60v196l30 30'} />)}
+      <path d="M0 20h180M0 33h180M0 80h180M0 93h180" />
+      <rect x="56" y="18" width="68" height="75" fill="#242929"/>
+      <circle cx="67" cy="30" r="3.5" fill="#ece2c4" />
+    </g>
+  )}
+  {id === 'sleep-stage-tcn' && range(4).map(i => (
+    <path stroke={i === 2 ? 'var(--red)' : 'currentColor'} stroke-width="2"
+      d={trace(x => 17 + i*26 + (Math.sin(x*.31+i) + .7*Math.cos(x*1.7+i)) * (5+6*Math.cos(x*.1+i)))}/>
+  ))}
+  {id === 'face-verification-siamese' && [0, 90].map(x => (
+    <g transform={'translate('+x+' 0)'} stroke="currentColor" stroke-width="2">
+      <path d="M14 38Q15 1 45 6Q77 3 76 38L70 74L55 94H35L19 74ZM14 38L33 52 45 35 58 52 76 38M33 52L39 64H51L58 52M39 64L26 74H64L51 64M26 74L45 94 64 74M45 35V7M14 38L45 35 76 38"/>
+      <path stroke="var(--red)" stroke-width="5" d="M24 43h10M55 43h10M37 78h16"/>
+    </g>
+  ))}
+  {id === 'applied-dsp-rf-robotics' && (
+    <g>
+      <path d={trace(x => 56 + 46 * Math.cos(x*.75) * Math.sin(x*.044))} stroke="currentColor" stroke-width="2"/>
+      <path d={trace(x => 56 + 46 * Math.sin(x*.044))} stroke="var(--red)" stroke-width="4"/>
+    </g>
+  )}
 </svg>
 <style>
-  svg { width: 100%; border-radius: .35rem; background: var(--bg-subtle); }
+  svg {
+    width: 100%; height: 100%; position: absolute; inset: 0; color: #2c3638;
+    background: #d6d4c9; --red: #bf432d; --bg: #ece6d8;
+  }
+  .oran-conflict-resolution { background: #c6cecc; }
+  .ieee-80211a-ofdm-receiver, .applied-dsp-rf-robotics { background: #273338; color: #dddcd4; --red: #ff986e; }
+  .sdr-16qam-transceiver { background: #b1c5cf; }
+  .mzm-surrogate-kan-moe { background: #eed7c9; }
+  .wedge-interferometer { background: #172520; }
+  .pcb-defect-classification { background: #36564f; }
+  .sleep-stage-tcn { background: #e0d7cc; }
+  .face-verification-siamese { background: #a9bfc9; }
 </style>

@@ -1,148 +1,139 @@
 ---
 import { getCollection } from 'astro:content';
-import { ArrowRight, ArrowUpRight, Download, Mail, MapPin } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Download, Mail } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BookPage from '../components/BookPage.astro';
+import ProjectSketch from '../components/ProjectSketch.astro';
 import WaveField from '../components/WaveField.astro';
-import ProjectPreview from '../components/ProjectPreview.astro';
 import { LABS } from '../data/labs';
 import { profile } from '../data/profile';
 
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const research = profile.research.map(item => {
-  const project = all.find(p => p.id === item.slug);
-  if (!project) throw new Error('Missing research project ' + item.slug);
-  return { project, item };
-});
-const other = all.filter(p => !research.some(r => r.project.id === p.id));
+// Short labels for the printed index. Each entry links to the full case study.
+const titles: Record<string, [string, string]> = {
+  'wifi-planner': ['MANAR', 'Indoor Wi-Fi planner'],
+  'oran-conflict-resolution': ['Open RAN', 'Conflict resolution'],
+  'ieee-80211a-ofdm-receiver': ['OFDM', 'Wi-Fi receiver'],
+  'sdr-16qam-transceiver': ['16-QAM', 'Image transceiver'],
+  'mzm-surrogate-kan-moe': ['Silicon photonics', 'Neural surrogates'],
+  'wedge-interferometer': ['Wedge interferometry', 'Optical simulation'],
+  'adas-edge-ai': ['Driver assistance', 'Raspberry Pi'],
+  'pcb-defect-classification': ['PCB inspection', 'Defect classification'],
+  'sleep-stage-tcn': ['Sleep stages', 'Single-channel EEG'],
+  'face-verification-siamese': ['Face verification', 'Siamese networks'],
+  'applied-dsp-rf-robotics': ['Applied DSP', 'Antennas & robotics'],
+};
+const { education } = profile;
 ---
 <BaseLayout title={profile.name}>
-  <div class="site-container">
-    <section class="intro" aria-labelledby="name">
-      <div>
-        <p class="location">
-          <MapPin size={16} strokeWidth={1.9} color="var(--red)" aria-hidden="true" />
-          {profile.location}
-          <time id="cairo-time"></time>
-        </p>
-        <p class="affiliation">
-          Communication &amp; Information Engineering · {profile.education.institution.replace(', Egypt', '')}
-        </p>
-        <h1 id="name">{profile.name}<span aria-hidden="true">.</span></h1>
-        <p class="bio">{profile.intro}</p>
-        <p class="bio">My work prioritizes wireless communications first, then optics and photonics, and embedded edge AI — from ray-traced indoor Wi-Fi and photonic surrogates to baseband SDRs.</p>
-        <div class="contact">
-          <a href={`mailto:${profile.email}`}>
-            <Mail size={18} strokeWidth={1.7} aria-hidden="true" /> Email
-          </a>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.32-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.25.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.15c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .8Z"/>
-            </svg>
-            GitHub
-          </a>
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-            <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" d="M1.5 0h17A1.5 1.5 0 0 1 20 1.5v17a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 0 18.5v-17A1.5 1.5 0 0 1 1.5 0ZM3 7h3v10H3zM4.5 2.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM8 7v10h3v-5.3c0-2.9 3.3-3.1 3.3-.1V17h3v-6c0-4.8-4.7-5.1-6.3-2.8V7Z"/>
-            </svg>
-            LinkedIn
-          </a>
-          <a href="/Mohammed_Ali_Sadek_CV.pdf" download>
-            <Download size={17} strokeWidth={1.8} aria-hidden="true" /> CV
-          </a>
+  <div class="portfolio">
+    <div class="spread opening">
+      <BookPage number="01" label="Résumé">
+        <h1>{profile.name}<span>.</span></h1>
+        <div class="byline">
+          <p>{education.degree}</p>
+          <p class="location">{profile.location} <time id="cairo-time"></time></p>
+          <a href="#contents" class="mobile-index">Contents <ArrowDown size={14} aria-hidden="true" /></a>
         </div>
-      </div>
-      <WaveField />
-    </section>
-
-    <section aria-labelledby="selected">
-      <div class="section-heading">
-        <h2 class="text-section" id="selected">Selected work</h2>
-        <a href="/projects">All projects <ArrowRight size={17} strokeWidth={1.7} aria-hidden="true" /></a>
-      </div>
-      {research.map(({project, item}, i) => (
-        <article class="project">
-          <a href={`/projects/${project.id}`} class="cover" tabindex="-1">
-            <ProjectPreview project={project} eager={i === 0} featured />
-          </a>
-          <div>
-            <p class="meta">{item.status === 'Submitted' ? item.venue : item.venue.split(' · ')[0]} · {project.data.date}</p>
-            <h3><a href={`/projects/${project.id}`}>{project.data.shortTitle ?? project.data.title}
-              <ArrowUpRight size={18} strokeWidth={1.65} className="inline" aria-hidden="true" />
-            </a></h3>
-            <p>{project.data.preview ?? project.data.summary}</p>
-            <div class="actions">
-              <a href={`/projects/${project.id}`}>Case study →</a>
-              {project.data.liveVisualizerSlug && <a href={`/visualizers#${project.data.liveVisualizerSlug}`}>Try demo →</a>}
-              {project.data.repoUrl && project.data.visibility === 'public' && <a href={project.data.repoUrl}>GitHub ↗</a>}
-            </div>
+        <div class="resume">
+          <div class="column">
+            <section class="bio">
+              <h2>Profile</h2>
+              <p>I use ray tracing and AI to predict indoor Wi-Fi coverage. I also build baseband receivers for software-defined radio.</p>
+              <p>Beyond wireless, I build neural surrogates for optics and photonics, reverse engineer systems and run AI on embedded devices.</p>
+            </section>
+            <section class="degree">
+              <h2>Education</h2>
+              <p>{education.institution}</p>
+              <p class="date">{education.accreditation} · {education.period}</p>
+            </section>
+            <section class="labs" id="labs">
+              <h2>Interactive labs</h2>
+              {LABS.map(lab => (
+                <a href={'/visualizers#' + lab.id}>{lab.label} <ArrowUpRight size={14} aria-hidden="true" /></a>
+              ))}
+            </section>
           </div>
-        </article>
-      ))}
-    </section>
-
-    <section class="additional" aria-labelledby="labs">
-      <h2 class="text-section" id="labs">Interactive labs</h2>
-      <nav class="labs" aria-label="Interactive labs">
-        {LABS.map(lab => <a href={`/visualizers#${lab.id}`}>{lab.label} <span aria-hidden="true">↗</span></a>)}
-      </nav>
-    </section>
-
-    <section class="additional" aria-labelledby="edu-exp">
-      <div class="section-heading">
-        <h2 class="text-section" id="edu-exp">Education &amp; experience</h2>
-        <a href="/Mohammed_Ali_Sadek_CV.pdf" download>Download CV <Download size={15} strokeWidth={1.8} aria-hidden="true" /></a>
-      </div>
-
-      <article class="card-surface edu-card">
-        <img
-          src="/images/zewail-city-campus.webp"
-          alt=""
-          aria-hidden="true"
-          class="edu-bg"
-          loading="lazy"
-          decoding="async"
-        />
-        <div class="edu-scrim" aria-hidden="true"></div>
-        <div class="edu-body">
-          <div class="edu-head">
-            <h3>{profile.education.institution}</h3>
-            <span class="count-pill">{profile.education.period}</span>
+          <div class="column">
+            <div class="illustration"><WaveField /></div>
+            <section class="contact">
+              <h2>Contact</h2>
+              <a href={`mailto:${profile.email}`}>
+                <Mail size={15} strokeWidth={1.7} aria-hidden="true" /> Email
+              </a>
+              <a href={profile.github} target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.32-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.25.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.15c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .8Z"/>
+                </svg>
+                GitHub
+              </a>
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M1.5 0h17A1.5 1.5 0 0 1 20 1.5v17a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 0 18.5v-17A1.5 1.5 0 0 1 1.5 0ZM3 7h3v10H3zM4.5 2.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM8 7v10h3v-5.3c0-2.9 3.3-3.1 3.3-.1V17h3v-6c0-4.8-4.7-5.1-6.3-2.8V7Z"/>
+                </svg>
+                LinkedIn
+              </a>
+              <a href="/Mohammed_Ali_Sadek_CV.pdf" download>
+                <Download size={15} strokeWidth={1.8} aria-hidden="true" /> Download CV
+              </a>
+            </section>
+            <section class="languages">
+              <h2>Languages</h2>
+              {profile.languages.map(lang => (
+                <p><strong>{lang.name}</strong> {lang.level}</p>
+              ))}
+            </section>
           </div>
-          <p class="edu-degree">{profile.education.degree}</p>
-          <p class="edu-courses">
-            Core coursework: {profile.education.coursework.slice(0, 7).join(' · ')}
-          </p>
         </div>
-      </article>
-
-      <div class="exp-grid">
-        {profile.experience.map((exp) => (
-          <article class="card-surface exp-card">
-            <div class="exp-head">
-              <span class="count-pill">{exp.period}</span>
-              <span class="exp-ctx">{exp.context}</span>
-            </div>
+      </BookPage>
+      <BookPage number="02" label="Project index" id="contents">
+        <div class="heading">
+          <h2>Contents</h2>
+          <a href="/projects">Browse by field <ArrowUpRight size={16} aria-hidden="true" /></a>
+        </div>
+        <ol class="index">
+          {all.map(({id, data}, i) => (
+            <li>
+              <a href={'/projects/' + id} title={data.title}>
+                <span class="number">{String(i + 1).padStart(2, '0')}</span>
+                <span class="title"><strong>{titles[id]?.[0] ?? data.shortTitle ?? data.title}</strong> {titles[id]?.[1]}</span>
+                <span class="thumbnail"><ProjectSketch id={id} /></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </BookPage>
+    </div>
+    <nav class="guide" aria-label="Portfolio sections">
+      <a href="#edu-exp">Coursework &amp; skills <ArrowDown size={15} aria-hidden="true" /></a>
+      <a href="#experience">Experience <ArrowDown size={15} aria-hidden="true" /></a>
+    </nav>
+    <div class="spread details" id="edu-exp">
+      <BookPage number="03" label="Academic background">
+        <h2>Coursework</h2>
+        <img src="/images/zewail-city-campus.webp" alt="Zewail City campus" class="campus" loading="lazy" decoding="async" />
+        <p>{education.coursework.join(' · ')}</p>
+        <h2 id="skills">Skills</h2>
+        {profile.skills.map(group => (
+          <article><h3>{group.category}</h3><p>{group.items.join(' · ')}</p></article>
+        ))}
+      </BookPage>
+      <BookPage number="04" label="Professional background" id="experience">
+        <h2>Experience</h2>
+        {profile.experience.map(exp => (
+          <article>
+            <p class="meta">{exp.period} · {exp.context}</p>
             <h3>{exp.role}</h3>
-            <p class="exp-org">{exp.organization}</p>
-            <p class="exp-desc">{exp.summary}</p>
+            <strong>{exp.organization}</strong>
+            <p>{exp.summary}</p>
           </article>
         ))}
-      </div>
-    </section>
-
-    <section class="additional" aria-labelledby="more">
-      <div class="section-heading">
-        <h2 class="text-section" id="more">More projects</h2>
-        <a href="/projects">Browse by field <ArrowRight size={17} aria-hidden="true" /></a>
-      </div>
-      {other.map(({id, data}) => (
-        <a class="entry" href={`/projects/${id}`}>
-          <h3>{data.shortTitle ?? data.title}</h3>
-          <p>{data.preview ?? data.summary}</p>
-          <ArrowUpRight size={18} strokeWidth={1.65} aria-hidden="true" />
-        </a>
-      ))}
-    </section>
+        <h3>Certifications</h3>
+        {profile.certifications.map(cert => <p>{cert}</p>)}
+        <h3>Activities</h3>
+        {profile.extracurriculars.map(item => <p>{item}</p>)}
+      </BookPage>
+    </div>
   </div>
 </BaseLayout>
 
@@ -159,149 +150,163 @@ const other = all.filter(p => !research.some(r => r.project.id === p.id));
 </script>
 
 <style>
-  .intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 40%;
-    align-items: center;
-    gap: 2%;
-    margin-block: clamp(3.5rem, 4.4vw, 4rem) clamp(3rem, 4.7vw, 4.5rem);
+  :global(body:has(.portfolio)) {
+    --book-width: min(92%, 83rem);
+    background: light-dark(#e3e3e1, #131413);
   }
-  .location, .contact, .contact a, .section-heading, .section-heading a {
-    display: flex; align-items: center;
+  @media (min-width: 65rem) {
+    :global(body:has(.portfolio)) { isolation: isolate; }
+    :global(body:has(.portfolio))::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      width: min(64vw, 60rem);
+      aspect-ratio: 1;
+      top: -3rem;
+      left: max(-36vw, -33rem);
+      border-radius: 50%;
+      background: linear-gradient(light-dark(transparent, #141414ed) 0 100%), url('/images/stone.svg') center / cover;
+      box-shadow: 1rem 2rem 4rem -1rem #24242024;
+    }
   }
-  .location {
-    gap: .45rem;
-    font: .88rem var(--font-mono);
+  :global(body:has(.portfolio) .site-container) {
+    width: var(--book-width);
+    border: 0;
+  }
+  :global(body:has(.portfolio) .site-header) { min-height: clamp(4.5rem, 9vh, 5.5rem); }
+  .portfolio {
+    --margin: clamp(1.85rem, 3.15vw, 3.1rem);
+    --paper: light-dark(#fffefa, #242523);
+    --edge: light-dark(#eeede9, #343532);
+    --shadow: 0 1px 1px #0002, 0 3px var(--edge), 0 4px 2px #0002, 0 6px var(--edge),
+      0 8px 3px -2px #0004, 0 18px 24px -14px #16161440, 0 36px 54px -32px #16161440;
+    --ink: light-dark(#1e1e1d, #fcfbf5);
+    --ink-muted: light-dark(#50504f, #d3d3cd);
+    --ink-subtle: light-dark(#70706f, #afb0ab);
+    width: var(--book-width);
+    margin: .5rem auto 0;
     color: var(--ink-muted);
+    font-size: clamp(.88rem, 1.06vw, .97rem);
+    line-height: 1.46;
   }
-  .affiliation {
-    margin-top: .55rem;
-    font: .84rem var(--font-mono);
-    color: var(--secondary);
-  }
-  time:not(:empty)::before { content: '/'; color: var(--border-strong); margin-right: .55rem; }
-  h1 {
-    font: 445 clamp(2.2rem, 5.22vw, 3.92rem)/1.08 var(--font-display);
-    letter-spacing: -.043em;
-    word-spacing: .075em;
-    margin: .9rem 0 1rem;
-  }
-  h1 span { color: var(--red); }
-  .bio {
-    max-width: 34rem;
-    color: var(--ink-muted);
-    font-size: clamp(1rem, 1.46vw, 1.16rem);
-    line-height: 1.66;
-    text-wrap: pretty;
-  }
-  .contact { margin-top: 1rem; flex-wrap: wrap; gap: 0 clamp(1rem, 2.2vw, 2rem); }
-  .contact a, .section-heading a {
-    min-height: 44px;
-    gap: .5rem;
-    font-size: .94rem;
-    font-weight: 525;
-  }
-  .bio + .bio { margin-top: .65rem; }
-  .bio a, .actions a, .section-heading a { color: var(--secondary); }
-  .bio a { white-space: nowrap; font-size: .92em; }
-  .section-heading { justify-content: space-between; margin-bottom: .85rem; gap: .75rem; }
-  .section-heading h2 { padding-top: .25em; }
-  .project, .entry {
-    display: grid;
-    grid-template-columns: 23% 1fr;
-    align-items: center;
-    gap: 2.25rem;
-    padding-block: 1.7rem;
-    border-top: 1px solid var(--border);
-  }
-  .project h3 { font-size: 1.38rem; font-weight: 570; line-height: 1.3; margin: .4rem 0; }
-  .project p, .entry p { text-wrap: pretty; color: var(--ink-muted); line-height: 1.55; }
-  .project .meta { font: .81rem/1.55 var(--font-mono); color: var(--ink-subtle); }
-  .actions, .labs { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.65rem; }
-  .actions a, .labs a { font-weight: 525; font-size: .93rem; padding-top: .55rem; }
-  .additional { margin-top: 3.75rem; }
-  .edu-card {
-    position: relative;
-    overflow: hidden;
-    min-height: 16rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    background-color: #181816;
-    margin-top: .5rem;
-  }
-  .edu-bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 42%;
-    filter: brightness(0.46) contrast(1.04);
-    z-index: 0;
-  }
-  .edu-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(
-      to top,
-      rgba(16, 15, 13, 0.88) 0%,
-      rgba(16, 15, 13, 0.50) 58%,
-      rgba(16, 15, 13, 0.24) 100%
-    );
-  }
-  .edu-body {
-    position: relative;
-    z-index: 2;
-    padding: 1.5rem 1.65rem;
-  }
-  .edu-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
-  .edu-head h3 { font-size: 1.24rem; font-weight: 570; color: #faf9f5; }
-  .edu-head .count-pill { color: rgba(250, 249, 245, 0.84); }
-  .edu-degree { margin-top: .28rem; font-weight: 525; color: rgba(250, 249, 245, 0.94); font-size: .98rem; }
-  .edu-courses { margin-top: .45rem; color: rgba(250, 249, 245, 0.78); font-size: .9rem; line-height: 1.55; }
-  .exp-grid {
+  .spread {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
+    scroll-margin-top: 2rem;
+    box-shadow: var(--shadow);
   }
-  .exp-card { padding: 1.15rem 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
-  .exp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .75rem; }
-  .exp-ctx { font: .76rem var(--font-mono); color: var(--ink-subtle); }
-  .exp-card h3 { font-size: 1.04rem; font-weight: 570; line-height: 1.35; margin-top: .1rem; }
-  .exp-org { font-size: .88rem; font-weight: 525; color: var(--secondary); }
-  .exp-desc { font-size: .91rem; line-height: 1.55; color: var(--ink-muted); margin-top: .15rem; }
-  .labs { margin-top: .9rem; border-top: 1px solid var(--border); padding-top: .7rem; justify-content: space-between; }
-  .labs span { color: var(--red); margin-left: .2rem; }
-  .entry { grid-template-columns: 31% 1fr auto; gap: 2rem; padding-block: 1.3rem; }
-  .entry h3 { font-size: 1.08rem; line-height: 1.4; font-weight: 570; }
-  .entry p { font-size: .95rem; }
-  .contact a:hover, .project h3 a:hover, .entry:hover h3, .labs a:hover { color: var(--secondary); }
-  .section-heading a:hover, .actions a:hover, .bio a:hover { text-decoration: underline; text-underline-offset: .25rem; }
-  @media (max-width: 53rem) {
-    .project { gap: 1.25rem; }
-    .entry { gap: 1rem; }
+  h1, h2 { font-weight: 740; line-height: 1.08; letter-spacing: -.05em; }
+  h1, .heading h2, .details h2 { font-size: clamp(2.1rem, 3.05vw, 2.85rem); }
+  h1 span { color: var(--red); }
+  .byline {
+    display: flex; align-items: baseline; justify-content: space-between;
+    flex-wrap: wrap; gap: .4rem; color: var(--ink-subtle); margin-top: .35rem;
   }
-  @media (max-width: 45rem) {
-    .intro { display: flex; flex-direction: column; align-items: start; margin-block: 2.4rem 3.2rem; gap: .8rem; }
-    h1 { font-size: 9vw; margin: .85rem 0 .8rem; }
-    .edu-card { min-height: 14.5rem; }
-    .edu-body { padding: 1.15rem 1.2rem; }
-    .exp-grid { grid-template-columns: 1fr; }
-    .contact { gap: 0 4vw; margin-top: .9rem; }
-    .contact a, .section-heading a { font-size: .86rem; gap: .3rem; }
-    .section-heading a { white-space: nowrap; }
-    .project .meta { text-wrap: balance; }
-    .labs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-    .labs a { font-size: .86rem; }
-    .project { grid-template-columns: 1fr; gap: 1.2rem; padding-block: 1.5rem; }
-    .cover { width: min(100%, 24rem); justify-self: center; }
-    .project p, .entry p { font-size: .94rem; }
-    .project h3 { font-size: 1.22rem; }
-    .entry { grid-template-columns: 1fr auto; gap: .3rem .75rem; }
-    .entry p { grid-row: 2; grid-column: 1/-1; }
-    .additional { margin-top: 2.5rem; }
+  .location { font-size: .88em; }
+  .location time { font-variant-numeric: tabular-nums; margin-left: .35em; }
+  .resume {
+    display: grid;
+    grid-template-columns: 1.16fr 1fr;
+    gap: clamp(1.2rem, 2.1vw, 2.1rem);
+    margin-top: 1.37rem;
+  }
+  .column { display: flex; flex-direction: column; justify-content: space-between; gap: 1.1rem; min-width: 0; }
+  .resume h2 { font-size: 1.38em; font-weight: 520; margin-bottom: .5rem; letter-spacing: -.035em; }
+  .resume a, .heading a, .guide a { display: flex; align-items: center; gap: .5rem; }
+  .bio p + p { margin-top: .5em; }
+  .date { font-size: .9em; color: var(--ink-subtle); margin-top: .2rem; }
+  .contact a, .labs a { min-height: 1.65rem; gap: .7rem; width: fit-content; }
+  .labs a { gap: .3rem; }
+  .labs :global(svg) { color: var(--ink-subtle); }
+  .contact :global(svg) { color: var(--ink); }
+  .languages strong { display: block; font-weight: 550; color: var(--ink); }
+  .languages p + p { margin-top: .45rem; }
+  .heading { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+  .heading a { font-size: .87rem; gap: .2rem; }
+  .index { margin: 1.25rem 0 0 4%; }
+  .index a {
+    display: grid;
+    grid-template-columns: 2.45rem 1fr clamp(4.65rem, 6vw, 5.6rem);
+    gap: clamp(.6rem, 1vw, 1.05rem);
+    min-height: 3rem;
+    align-items: center;
+    font-size: clamp(1rem, 1.27vw, 1.21rem);
+    line-height: 1.16;
+    letter-spacing: -.024em;
+    color: var(--ink-subtle);
+    font-weight: 360;
+  }
+  .thumbnail { align-self: stretch; position: relative; }
+  .number { font-size: 1.48em; color: light-dark(#949592, #aeafaa); font-weight: 230; font-variant-numeric: tabular-nums; }
+  .title strong { font-weight: 670; color: var(--ink-muted); }
+  .index a:hover :is(strong, .number), .portfolio a:hover { color: var(--secondary); }
+  .guide {
+    display: flex;
+    justify-content: center;
+    gap: 2.4rem;
+    padding: 2.4rem 0 3.3rem;
+    font-size: .9rem;
+    font-weight: 500;
+  }
+  .mobile-index { display: none; }
+  .details h2 { margin-bottom: 1.75rem; font-size: clamp(1.9rem, 2.4vw, 2.25rem); }
+  .details h3 { font-weight: 620; font-size: 1.15em; line-height: 1.24; margin-bottom: .38rem; text-wrap: pretty; }
+  .details article, .details p:not(.meta) + h3, .details article + h3, #skills { margin-top: 1.5rem; }
+  .details h2 + article { margin-top: 0; }
+  .meta { color: var(--ink-subtle); font-size: .88em; margin-bottom: .25rem; }
+  .details strong { display: block; font-weight: 550; margin-bottom: .3rem; }
+  .campus { width: 100%; height: 9.2rem; object-fit: cover; margin-bottom: 1.25rem; }
+  @media (min-width: 65rem) {
+    .opening { font-size: clamp(.87rem, 1.02vw, .94rem); line-height: 1.4; }
+    .opening :global(#contents) { display: flex; flex-direction: column; }
+    .index { display: grid; flex: 1; grid-auto-rows: 1fr; }
+    .index a { height: 100%; min-height: 2.85rem; }
+  }
+  @media (min-width: 65rem) and (max-height: 51rem) {
+    .opening { font-size: .86rem; }
+    .opening h1, .opening .heading h2 { font-size: 2.2rem; }
+    .column { gap: .85rem; }
+    .resume { margin-top: 1rem; }
+    .index a { min-height: 2.67rem; }
+    .opening :global(#wave-field) { max-width: 13rem; }
+    .guide { padding-top: 1.8rem; }
+  }
+  @media (max-width: 76rem) {
+    .portfolio { --margin: 1.7rem; }
+    .index { margin-left: 0; }
+    .index a { grid-template-columns: 2rem 1fr 4.5rem; }
+    .resume { gap: 1.2rem; }
+  }
+  @media (max-width: 64.999rem) {
+    :global(body:has(.portfolio)) { --book-width: min(93%, 43rem); }
+    .portfolio { --margin: clamp(1.35rem, 5vw, 2.8rem); font-size: .98rem; margin-top: .4rem; }
+    .spread { grid-template-columns: minmax(0, 1fr); box-shadow: none; gap: 2.5rem; }
+    .index a { font-size: 1.12rem; }
+    .guide { padding: 2rem 0; gap: 1rem; font-size: .8rem; }
+    .guide a { gap: .15rem; }
+    .mobile-index { display: inline-flex; gap: .3rem; align-items: center; color: var(--ink); font-size: .86rem; }
+    .index a { min-height: 3.25rem; }
+  }
+  @media (max-width: 38rem) {
+    .portfolio { --margin: clamp(1rem, 5vw, 1.7rem); }
+    .resume { grid-template-columns: 1fr 1fr; gap: 1.65rem .8rem; margin-top: 1.45rem; }
+    .column { display: contents; }
+    .illustration, .degree, .bio, .labs { grid-column: 1 / -1; }
+    .illustration { grid-row: 1; }
+    .bio { grid-row: 2; }
+    .degree { grid-row: 4; }
+    .labs { grid-row: 5; }
+    .languages, .contact { font-size: .84rem; }
+    .labs a, .contact a { gap: .35rem; min-height: 2rem; }
+    .contact :global(svg) { flex: none; }
+    h1 { font-size: clamp(1.45rem, 7.55vw, 2.35rem); }
+    .byline p:first-child { flex-basis: 100%; text-wrap: balance; }
+    .byline { font-size: clamp(.72rem, 3.55vw, 1rem); }
+    .index a { min-height: 3.75rem; font-size: .97rem; grid-template-columns: 1.85rem 1fr 4.1rem; gap: .55rem; }
+    .title strong { display: block; }
+    .guide { flex-wrap: wrap; }
+  }
+  @media (max-width: 23rem) {
+    .index a { grid-template-columns: 1.6rem 1fr 3.1rem; font-size: .88rem; }
   }
 </style>

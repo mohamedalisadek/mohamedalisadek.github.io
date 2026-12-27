@@ -41,7 +41,8 @@ export const profile = {
 
   education: {
     institution: 'Zewail City of Science and Technology, Egypt',
-    degree: 'B.Sc. in Communication and Information Engineering (ABET Accredited)',
+    degree: 'B.Sc. in Communication and Information Engineering',
+    accreditation: 'ABET accredited',
     period: 'Expected 2027',
     coursework: [
       'Advanced Wireless Communications',

@@ -6,26 +6,24 @@ import { Play, Pause } from 'lucide-react';
     Two 3D ASCII koi fish swimming together inside an editorial frame, alongside interactive 5 GHz RF and 532 nm optical wave fields.
   </canvas>
   <figcaption>
-    <button type="button" data-mode="koi" aria-pressed="true">Koi · ASCII</button>
-    <button type="button" data-mode="radio" aria-pressed="false">RF · 5 GHz</button>
-    <button type="button" data-mode="optics" aria-pressed="false">Optics · 532 nm</button>
+    <button type="button" data-mode="koi" aria-pressed="true" title="Koi · ASCII" aria-label="Koi · ASCII">Koi<span> · ASCII</span></button>
+    <button type="button" data-mode="radio" aria-pressed="false" title="RF · 5 GHz" aria-label="RF · 5 GHz">RF<span> · 5 GHz</span></button>
+    <button type="button" data-mode="optics" aria-pressed="false" title="Optics · 532 nm" aria-label="Optics · 532 nm">Optics<span> · 532 nm</span></button>
     <button type="button" id="motion" aria-label="Pause animation">
       <Pause size={15} fill="currentColor" aria-hidden="true" />
       <Play size={15} fill="currentColor" aria-hidden="true" />
     </button>
   </figcaption>
-  <p id="wave-help">Move cursor or arrow keys to guide the koi.</p>
+  <p id="wave-help">Guide the koi with a pointer or arrow keys.</p>
 </figure>
 <style>
-  figure { width: 100%; max-width: 29rem; margin-inline: auto; color: var(--ink); }
+  figure { width: 100%; max-width: 29rem; container-type: inline-size; margin-inline: auto; color: var(--ink); }
   canvas {
     width: 100%;
     aspect-ratio: 460/300;
     touch-action: none;
     cursor: grab;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-solid);
+    background: linear-gradient(135deg, var(--bg-subtle), var(--surface-solid));
   }
   canvas:active { cursor: grabbing; }
   figcaption {
@@ -40,6 +38,13 @@ import { Play, Pause } from 'lucide-react';
   #motion { width: 2.3rem; display: grid; place-items: center; }
   #motion:not(.paused) :global(svg:last-child), #motion.paused :global(svg:first-child) { display: none; }
   p { text-align: center; font-size: .8rem; color: var(--ink-subtle); }
+  @container (width < 23rem) {
+    figcaption { justify-content: space-evenly; gap: .25rem; font: 500 .79rem var(--font-sans); margin: 0; }
+    button { min-height: 36px; padding-inline: .2rem; }
+    button span { display: none; }
+    #motion { width: 1.65rem; }
+    p { font-size: .7rem; line-height: 1.35; text-wrap: balance; }
+  }
 </style>
 <script>
   type FieldMode = 'koi' | 'radio' | 'optics';
@@ -486,7 +491,7 @@ import { Play, Pause } from 'lucide-react';
     }
 
     ctx.globalAlpha = 1;
-    ctx.font = '600 9.5px ui-monospace, "SFMono-Regular", Consolas, monospace';
+    ctx.font = '700 10px ui-monospace, "SFMono-Regular", Consolas, monospace';
     ctx.textBaseline = 'top';
 
     let lastStyle = '';
@@ -514,7 +519,8 @@ import { Play, Pause } from 'lucide-react';
   }
 
   function resize() {
-    const width = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
+    // Keep the ASCII glyphs legible when the canvas occupies a narrow column.
+    const width = Math.max(LOGICAL_W, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)));
     canvas.width = width;
     canvas.height = Math.round(width * LOGICAL_H / LOGICAL_W);
     ctx.setTransform(width / LOGICAL_W, 0, 0, width / LOGICAL_W, 0, 0);
@@ -626,13 +632,13 @@ import { Play, Pause } from 'lucide-react';
     koiPointer.active = false;
     if (mode === 'koi') {
       canvas.setAttribute('aria-label', 'Twin 3D ASCII koi swimming in harmony');
-      help.textContent = 'Move cursor or arrow keys to guide the koi.';
+      help.textContent = 'Guide the koi with a pointer or arrow keys.';
     } else if (mode === 'optics') {
       canvas.setAttribute('aria-label', 'Optical interference fringes');
-      help.textContent = 'Drag or use arrow keys to shift the fringes.';
+      help.textContent = '532 nm · Drag or use arrow keys to shift the fringes.';
     } else {
       canvas.setAttribute('aria-label', 'Radio wave field');
-      help.textContent = 'Drag or use arrow keys to move the source.';
+      help.textContent = '5 GHz · Drag or use arrow keys to move the source.';
     }
     resize();
   }));

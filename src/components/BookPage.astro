@@ -1,0 +1,58 @@
+---
+interface Props { number: string; label: string; id?: string }
+const { number, label, id } = Astro.props;
+---
+<section class="leaf" id={id} aria-label={label}>
+  <div class="running-head" aria-hidden="true">
+    <b>Portfolio</b>
+    {label}
+  </div>
+  <slot />
+  <div class="folio" aria-hidden="true">{number}</div>
+</section>
+
+<style>
+  .leaf {
+    min-width: 0;
+    position: relative;
+    padding: 1rem var(--margin) 2.65rem;
+    background: var(--paper);
+    scroll-margin-top: 2rem;
+  }
+  .running-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--ink-subtle);
+    margin-bottom: clamp(1.35rem, 1.85vw, 1.8rem);
+    font-size: .73rem;
+  }
+  .running-head b { text-transform: uppercase; font-size: .63rem; letter-spacing: .045em; font-weight: 800; color: var(--ink); }
+  .folio {
+    position: absolute;
+    bottom: .65rem;
+    width: 100%;
+    left: 0;
+    text-align: center;
+    color: var(--ink-subtle);
+    font-size: .72rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 65rem) {
+    .leaf:first-child {
+      background: linear-gradient(to left, rgb(0 0 0 / .09), transparent 1%, rgb(0 0 0 / .043) 3.2%, transparent 10%), var(--paper);
+      border-radius: 2px 10px 7px 1px / 2px 4px 3px 1px;
+    }
+    .leaf:last-child {
+      background: linear-gradient(to right, rgb(0 0 0 / .12), rgb(0 0 0 / .035) 2%, transparent 6%), var(--paper);
+      border-radius: 10px 2px 1px 7px / 4px 2px 1px 3px;
+    }
+  }
+  @media (max-width: 64.999rem) {
+    .leaf { box-shadow: var(--shadow); }
+  }
+  @media (max-width: 34rem) {
+    .running-head b { font-size: .56rem; }
+    .running-head { font-size: .66rem; margin-bottom: 1.5rem; }
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import { profile } from '../data/profile';
 import ProjectPreview from './ProjectPreview.astro';
 import type { CollectionEntry } from 'astro:content';
 import { ArrowUpRight } from 'lucide-react';
@@ -9,12 +10,14 @@ interface Props {
 }
 
 const { data, id } = Astro.props.project;
+const research = profile.research.find(item => item.slug === id);
+const venue = research?.venue.split(' · ')[0];
 const href = `/projects/${id}`;
 ---
 <article data-category={data.category} data-visibility={data.visibility} data-demo={String(!!data.liveVisualizerSlug)}>
   <a class="cover" href={href} tabindex="-1"><ProjectPreview project={Astro.props.project} eager={Astro.props.eager} /></a>
   <div class="details">
-    <p class="meta">{data.category} · {data.date}{data.visibility === 'private' && ' · Private repository'}</p>
+    <p class="meta">{data.category} · {data.date}{venue && ' · ' + venue}{data.visibility === 'private' && ' · Private repository'}</p>
     <h2><a href={href}>{data.shortTitle ?? data.title} <ArrowUpRight size={18} strokeWidth={1.6} className="inline" aria-hidden="true" /></a></h2>
     <p>{data.preview ?? data.summary}</p>
     {data.metrics.length > 0 && (
